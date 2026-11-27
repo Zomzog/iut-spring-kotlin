@@ -17,9 +17,9 @@ import jakarta.persistence.Table
 import org.springframework.data.jpa.repository.JpaRepository
 
 /*
- * Le code des slides de relations, presque mot pour mot : un object par slide de c2/jpa3.md.
- * Les fins de magic-move de c2/jpa2.md sont les mêmes que ces slides.
- * Les slides Cascades et orphanRemoval de c2/jpa2.md reposent sur OneToManyBi, OneToManyOrphanRemoval,
+ * Le code des slides de relations, presque mot pour mot : un object par slide de c3/jpa3.md.
+ * Les fins de magic-move de c3/jpa2.md sont les mêmes que ces slides.
+ * Les slides Cascades et orphanRemoval de c3/jpa2.md reposent sur OneToManyBi, OneToManyOrphanRemoval,
  * OneToManyCascadePersist, OneToManyCascadeMerge, OneToManyCascadeRemove et ManyToManyCascadeAll.
  *
  * Hors de bzh.zomzog.iut.amphi : ce package est scanné par les @DataJpaTest, et ces @Entity portent

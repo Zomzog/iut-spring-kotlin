@@ -1,4 +1,11 @@
 ---
+layout: cover
+hideInToc: false
+---
+
+# Jointures JPA
+
+---
 layout: full
 class: text-left
 ---
@@ -16,6 +23,7 @@ WHERE o.name = 'Spirit of Chaos';
 ---
 layout: TwoColumnsTitle
 class: text-left
+glowSeed: 1144
 ---
 
 ::title::
@@ -61,6 +69,7 @@ class Occupation(
 ---
 layout: TwoColumnsTitle
 class: text-left
+glowSeed: 1144
 ---
 
 ::title::
@@ -107,6 +116,7 @@ class Occupation(
 ---
 layout: TwoColumnsTitle
 class: text-left
+glowSeed: 1144
 ---
 
 ::title::
