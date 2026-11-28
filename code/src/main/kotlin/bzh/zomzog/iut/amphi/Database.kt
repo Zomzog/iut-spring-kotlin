@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import org.springframework.data.jpa.repository.JpaRepository
 
 @Entity
-@Table(name = "phone")
+@Table("phone")
 data class PhoneEntity(
     @Id val id: Long,
     @ManyToOne(cascade = [CascadeType.PERSIST])

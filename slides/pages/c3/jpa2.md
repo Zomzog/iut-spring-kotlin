@@ -10,14 +10,85 @@ layout: full
 class: text-left
 ---
 
+## Générer l'id
+
+<div class="grid grid-cols-2 gap-4">
+<div>
+
+```kotlin {all|4-6,10}
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+
+userRepository.save(UserEntity(null, "Discord"))
+```
+
+</div>
+<div v-click="2">
+
+```kotlin {all|4-6,10}{at:3}
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id
+    // pas de @GeneratedValue
+    val id: UUID = UUID.randomUUID(),
+    val name: String,
+)
+
+userRepository.save(UserEntity(name = "Discord"))
+```
+
+</div>
+</div>
+
+<div v-click="4">
+
+| | `Long` + `@GeneratedValue` | `UUID` à la main |
+| --- | --- | --- |
+| Qui génère l'id | la base, à l'INSERT | le code, à la création de l'objet |
+| Avant `save()` | `null` | déjà connu |
+
+</div>
+
+<style>
+:not(pre) > code {
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  padding: 0 0.3em;
+  border-radius: 0.25em;
+  font-size: 0.85em;
+}
+</style>
+
+<!--
+IDENTITY : la colonne est auto-incrémentée par la base, l'id est lu après l'INSERT
+
+Sans strategy, Hibernate choisit lui-même, souvent une séquence
+
+UUID à la main : pas de @GeneratedValue, c'est le code qui fixe l'id. Utile quand on doit connaître l'id avant l'enregistrement
+
+La suite du cours utilise Long + IDENTITY
+-->
+
+---
+layout: full
+class: text-left
+---
+
 ## Jointures
 
 En SQL pour gérer des données hiérarchiques on utilise des jointures.
 
 ```sql
-SELECT * FROM pony p
-LEFT JOIN occupation o ON p.id = o.pony_id
-WHERE o.name = 'Spirit of Chaos';
+SELECT * FROM users u
+LEFT JOIN phone p ON u.id = p.user_id
+WHERE p.phone_number = '0601020304';
 ```
 
 ---
@@ -32,39 +103,48 @@ glowSeed: 1144
 
 ::left::
 
-| id  | name         | kind        |
-| --- | ------------ | ----------- |
-| <span v-mark.circle.red="1">1</span> | Discord      | DRACONEQUUS |
-| <span v-mark.box.green="2">2</span> | Rainbow Dash | PEGASUS     |
-| <span v-mark.circle.blue="3">3</span> | Pinkie Pie   | EARTH       |
+users
 
-<br>
+| id  | name         |
+| --- | ------------ |
+| <span v-mark.circle.red="1">1</span> | Discord      |
+| <span v-mark.box.green="2">2</span> | Rainbow Dash |
+| <span v-mark.circle.blue="3">3</span> | Pinkie Pie   |
 
-| PonyId | Occupation |
+phone
+
+| user_id | phone_number |
 | -- | -- |
-| <span v-mark.circle.red="1">1</span> | Spirit of Chaos|
-| <span v-mark.box.green="2">2</span> | Ruler of Equestria|
-| <span v-mark.circle.blue="3">3</span> | Baker|
+| <span v-mark.circle.red="1">1</span> | 0601020304 |
+| <span v-mark.box.green="2">2</span> | 0602030405 |
+| <span v-mark.circle.blue="3">3</span> | 0603040506 |
 
 ::right::
 
 <div v-click.at="4">
 
 ```kotlin
-class Pony(
+class User(
     val id: Long?,
     val name: String,
-    val kind: String,
-    val occupation: Occupation,
+    val phone: Phone,
 )
 
-class Occupation(
-    val ponyId: Long,
-    val name: String,
+class Phone(
+    val userId: Long,
+    val phoneNumber: String,
 )
 ```
 
 </div>
+
+<style>
+td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+</style>
+
+<!--
+Un user a un seul phone, un phone appartient à un seul user
+-->
 
 ---
 layout: TwoColumnsTitle
@@ -78,40 +158,49 @@ glowSeed: 1144
 
 ::left::
 
+users
+
 | id  | name         |
 | --- | ------------ |
 | <span v-mark.circle.red="1">1</span> | Discord      |
 | 2   | Rainbow Dash |
 | <span v-mark.circle.blue="2">3</span> | Pinkie Pie   |
 
-<br>
+phone
 
-|id| PonyId | Occupation |
-|--| -- | -- |
-| 1 | <span v-mark.circle.red="1">1</span> | Spirit of Chaos|
-| 2 | <span v-mark.circle.red="1">1</span> | Ruler of Equestria|
-| 3 | <span v-mark.circle.blue="2">3</span> | Baker|
+| id | user_id | phone_number |
+| -- | -- | -- |
+| 1 | <span v-mark.circle.red="1">1</span> | 0601020304 |
+| 2 | <span v-mark.circle.red="1">1</span> | 0602030405 |
+| 3 | <span v-mark.circle.blue="2">3</span> | 0603040506 |
 
 ::right::
 
 <div v-click.at="3">
 
 ```kotlin
-class Pony(
+class User(
     val id: Long?,
     val name: String,
-    val kind: String,
-    val occupations: List<Occupation>,
+    val phones: List<Phone>,
 )
 
-class Occupation(
+class Phone(
     val id: Long?,
-    val ponyId: Long,
-    val name: String,
+    val userId: Long,
+    val phoneNumber: String,
 )
 ```
 
 </div>
+
+<style>
+td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+</style>
+
+<!--
+Un user a plusieurs phones : on navigue du user vers ses phones
+-->
 
 ---
 layout: TwoColumnsTitle
@@ -125,38 +214,48 @@ glowSeed: 1144
 
 ::left::
 
-| id  | name         | occupation_id |
-| --- | ------------ | ------------- |
-| 1   | Discord      | <span v-mark.circle.red="1">1</span> |
-| 2   | Rainbow Dash | <span v-mark.circle.red="1">1</span> |
-| 3   | Pinkie Pie   | <span v-mark.circle.blue="2">3</span> |
+phone
 
-<br>
+| id | phone_number | user_id |
+| -- | -- | -- |
+| 1 | 0601020304 | <span v-mark.circle.red="1">1</span> |
+| 2 | 0602030405 | <span v-mark.circle.red="1">1</span> |
+| 3 | 0603040506 | <span v-mark.circle.blue="2">3</span> |
 
-|id| Occupation |
-|--| -- |
-| <span v-mark.circle.red="1">1</span> | Spirit of Chaos|
-| 2 | Ruler of Equestria|
-| <span v-mark.circle.blue="2">3</span> | Baker|
+users
+
+| id  | name         |
+| --- | ------------ |
+| <span v-mark.circle.red="1">1</span> | Discord      |
+| 2   | Rainbow Dash |
+| <span v-mark.circle.blue="2">3</span> | Pinkie Pie   |
 
 ::right::
 
 <div v-click.at="3">
 
 ```kotlin
-class Pony(
+class Phone(
     val id: Long?,
-    val name: String,
-    val occupation: Occupation,
+    val phoneNumber: String,
+    val user: User,
 )
 
-class Occupation(
+class User(
     val id: Long?,
     val name: String,
 )
 ```
 
 </div>
+
+<style>
+td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+</style>
+
+<!--
+Les mêmes tables que le One-To-Many : seul le sens de navigation change, du phone vers son user
+-->
 
 ---
 layout: TwoColumnsTitle
@@ -170,26 +269,30 @@ glowSeed: 1144
 
 ::left::
 
+users
+
 | id  | name         |
 | --- | ------------ |
 | <span v-mark.circle.red="2">1</span> | Discord      |
 | <span v-mark.box.green="3">2</span> | Rainbow Dash |
 | <span v-mark.circle.blue="4">3</span> | Pinkie Pie   |
 
-<br>
+groups
 
-|id| Occupation |
-|--| -- |
-| <span v-mark.circle.red="2"><span v-mark.box.green="{ at: 3, padding: 8 }">1</span></span> | Spirit of Chaos|
-| <span v-mark.circle.red="2">2</span> | Ruler of Equestria|
-| <span v-mark.circle.blue="4">3</span> | Baker|
+| id | name |
+| -- | -- |
+| <span v-mark.circle.red="2"><span v-mark.box.green="{ at: 3, padding: 8 }">1</span></span> | Admin |
+| <span v-mark.circle.red="2">2</span> | Dev |
+| <span v-mark.circle.blue="4">3</span> | Support |
 
 ::right::
 
 <div v-click.at="1">
 
-|pony_id| occupation_id |
-|--| -- |
+user_group
+
+| user_id | group_id |
+| -- | -- |
 | <span v-mark.circle.red="2">1</span> | <span v-mark.circle.red="2">1</span> |
 | <span v-mark.circle.red="2">1</span> | <span v-mark.circle.red="2">2</span> |
 | <span v-mark.box.green="3">2</span> | <span v-mark.box.green="3">1</span> |
@@ -200,16 +303,16 @@ glowSeed: 1144
 <div v-click.at="5">
 
 ```kotlin
-class Pony(
+class User(
     val id: Long?,
     val name: String,
-    val occupations: List<Occupation>,
+    val groups: List<Group>,
 )
 
-class Occupation(
+class Group(
     val id: Long?,
     val name: String,
-    val ponies: List<Pony>,
+    val users: List<User>,
 )
 ```
 
@@ -219,30 +322,20 @@ class Occupation(
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 </style>
 
+<!--
+Un user est dans plusieurs groupes, un groupe contient plusieurs users : il faut une table de jointure
+-->
+
 ---
 layout: full
 class: text-left
 ---
-
-## Cascades
-
-La cascade est la propagation d'une modification aux enfants de l'entité.
-
-Si l'objet A contient l'objet B,
-lors d'un "update" de A en base, je peux vouloir
-modifier/ajouter/supprimer l'objet B ou ignorer toutes les modifications de B
-
-<br/>
-
-<div v-click>
 
 ## Direction
 
 Une relation peut être unidirectionnelle ie je ne peux aller que de l'objet A vers l'objet B
 
 ou bi-directionnel ie je peux aller de A à B et de B à A.
-
-</div>
 
 ---
 layout: full
@@ -252,18 +345,19 @@ class: text-left
 ## Join-Column
 
 ```kotlin
-@JoinColumn(referencedColumnName = "email")
+@JoinColumn(name = "user_id", referencedColumnName = "id")
 ```
 
 L'annotation @JoinColumn permet de fournir à hibernate des informations sur la manière de lier les entités.
 
-name: nom de la foreign key
+name : nom de la colonne de clé étrangère
 
-referencedColumnName : le nom de la colonne de l'autre entité utilisé pour la jointure.
+referencedColumnName : la colonne de l'autre entité utilisée pour la jointure, son id par défaut
 
 ---
 layout: TwoColumnsTitle
 class: text-left
+routeAlias: one-to-one-uni
 ---
 
 ::title::
@@ -363,6 +457,7 @@ Deux tables : user_id est sur phone, et il ne se répète pas
 ---
 layout: TwoColumnsTitle
 class: text-left
+routeAlias: one-to-one-bi
 ---
 
 ::title::
@@ -497,6 +592,7 @@ La base est la même qu'en unidirectionnel : le bi-directionnel ne change que le
 ---
 layout: TwoColumnsTitle
 class: text-left
+routeAlias: one-to-many-uni
 ---
 
 ::title::
@@ -598,6 +694,7 @@ Deux tables : user_id est sur phone, même si PhoneEntity ne connaît pas User, 
 ---
 layout: TwoColumnsTitle
 class: text-left
+routeAlias: many-to-one
 ---
 
 ::title::
@@ -852,6 +949,10 @@ class: text-left
 
 ## Cascades
 
+La cascade propage une opération sur une entité à ses enfants : enregistrer ou supprimer A peut enregistrer ou supprimer le B qu'il contient.
+
+<br/>
+
 | `CascadeType` | Se propage sur |
 | --- | --- |
 | `PERSIST` | `save()` d'une nouvelle entité (id null) |
@@ -892,6 +993,7 @@ Avec PERSIST seul sur phones, save() d'un user existant n'enregistre pas ses nou
 ---
 layout: TwoColumnsTitle
 class: text-left
+routeAlias: orphan-removal
 ---
 
 ::title::

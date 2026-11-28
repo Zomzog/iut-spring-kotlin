@@ -143,7 +143,7 @@ class: text-left
 transition: fade
 ---
 
-## properties > yml > yaml
+# properties > yml > yaml
 
 ```mermaid
 flowchart LR
@@ -167,9 +167,9 @@ spring:
     application.name: demoYaml
 ```
 
-<div v-click>
+<div v-click.at='1'>
 
-spring.application.name = demoProperties
+spring.application.name = <span v-click.at='2'>demoProperties</span>
 
 </div>
 
@@ -469,7 +469,7 @@ class: text-left
 
 ::left::
 
-```yaml {all|1-2|3}{at:'0'}
+```yaml {all|1-2|3|all}{at:'0'}
 path:
   custom-prop:
     demo: val1
@@ -479,7 +479,7 @@ path:
 ::right::
 
 ````md magic-move
-```kotlin {all|1|3|all}{at:'0'}
+```kotlin {all|1|3|all|all|all}{at:'0'}
 @ConfigurationProperties("path.custom-prop")
 data class CustomProperties(
     val demo: String,
@@ -497,13 +497,19 @@ data class CustomProperties(
 ```
 ````
 
-<div v-click.at='3'>
+<div v-click.at='4'>
 
+````md magic-move {at:'5'}
+```kotlin
+@Configuration
+class PropertiesConfig
+```
 ```kotlin
 @Configuration
 @EnableConfigurationProperties(CustomProperties::class)
 class PropertiesConfig
 ```
+````
 
 </div>
 
@@ -554,6 +560,15 @@ class: text-left
 ## Conditional Bean
 
 ````md magic-move
+```kotlin
+@Configuration
+class DatabaseConfig {
+
+    @Bean
+    fun mongo(): Database = UserMongoRepository()
+}
+```
+
 ```kotlin
 @Configuration
 class DatabaseConfig {

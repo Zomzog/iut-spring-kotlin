@@ -564,6 +564,7 @@ Spring Data trouve déjà le repository parce qu'il hérite de JpaRepository.
 ---
 layout: full
 class: text-left
+routeAlias: jpa-repository-custom-query
 ---
 
 ## Jpa Repository Custom Query
@@ -885,4 +886,51 @@ et en cas de conflit (table User réservé)
 On peut spécifier et renommer les colonnes
 
 Utile si on utilise hibernate pour créer les tables
+-->
+
+---
+layout: full
+class: text-left
+hideInToc: false
+---
+
+## TL;DR JPA
+
+| Besoin | Comment |
+|---|---|
+| Mapper une table | `@Entity` + `@Id`, `@Table` / `@Column` pour renommer |
+| Id généré par la base | `@Id @GeneratedValue val id: Long?` |
+| CRUD | `interface DemoRepository : JpaRepository<DemoEntity, UUID>` |
+| Requête simple | par le nom de la méthode : `findAllByName(name)` |
+| Requête JPQL | `@Query("SELECT d FROM DemoEntity d WHERE d.name = :name")` |
+| Requête dynamique | Criteria dans `DemoRepositoryCustomImpl` |
+
+```kotlin
+@Entity
+class DemoEntity(
+    @Id val id: UUID,
+    val name: String,
+)
+
+interface DemoRepository : JpaRepository<DemoEntity, UUID> {
+    fun findAllByName(name: String): List<DemoEntity>
+}
+```
+
+<style>
+:not(pre) > code {
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  padding: 0 0.3em;
+  border-radius: 0.25em;
+  font-size: 0.85em;
+}
+</style>
+
+<!--
+Le repository est une interface : Spring Data génère l'implémentation
+
+JpaRepository<ENTITÉ, ID> : l'entité d'abord, puis le type de l'id
+
+Préférer dans l'ordre : nom de méthode, puis @Query, puis Criteria si la requête dépend des paramètres
 -->
