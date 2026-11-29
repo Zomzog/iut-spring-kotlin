@@ -10,71 +10,30 @@ layout: full
 class: text-left
 ---
 
-## Générer l'id
+## Direction
 
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-2 gap-6">
 <div>
 
-```kotlin {all|4-6,10}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-)
+Unidirectionnelle : on ne peut aller que de A vers B
 
-userRepository.save(UserEntity(null, "Discord"))
+```mermaid
+flowchart LR
+    User --> Contact
 ```
 
 </div>
-<div v-click="2">
+<div v-click>
 
-```kotlin {all|4-6,10}{at:3}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id
-    // pas de @GeneratedValue
-    val id: UUID = UUID.randomUUID(),
-    val name: String,
-)
+Bidirectionnelle : on peut aller de A vers B et de B vers A
 
-userRepository.save(UserEntity(name = "Discord"))
+```mermaid
+flowchart LR
+    User <--> Contact
 ```
 
 </div>
 </div>
-
-<div v-click="4">
-
-| | `Long` + `@GeneratedValue` | `UUID` à la main |
-| --- | --- | --- |
-| Qui génère l'id | la base, à l'INSERT | le code, à la création de l'objet |
-| Avant `save()` | `null` | déjà connu |
-
-</div>
-
-<style>
-:not(pre) > code {
-  background: rgba(255, 255, 255, 0.12);
-  color: inherit;
-  padding: 0 0.3em;
-  border-radius: 0.25em;
-  font-size: 0.85em;
-}
-</style>
-
-<!--
-IDENTITY : la colonne est auto-incrémentée par la base, l'id est lu après l'INSERT
-
-Sans strategy, Hibernate choisit lui-même, souvent une séquence
-
-UUID à la main : pas de @GeneratedValue, c'est le code qui fixe l'id. Utile quand on doit connaître l'id avant l'enregistrement
-
-La suite du cours utilise Long + IDENTITY
--->
 
 ---
 layout: full
@@ -83,13 +42,67 @@ class: text-left
 
 ## Jointures
 
-En SQL pour gérer des données hiérarchiques on utilise des jointures.
-
-```sql
-SELECT * FROM users u
-LEFT JOIN phone p ON u.id = p.user_id
-WHERE p.phone_number = '0601020304';
+```json
+{
+  "id": 1,
+  "name": "Discord",
+  "contact": {
+    "phone_number": "0601020304",
+    "email": "discord@example.com"
+  }
+}
 ```
+
+<div class="grid">
+
+<div v-click.hide="2" class="col-start-1 row-start-1">
+<div v-click="1">
+
+Une jointure donne une seule table à plat :
+
+| user_id | user_name | contact_phone_number | contact_email |
+| --- | --- | --- | --- |
+| 1 | Discord | 0601020304 | <discord@example.com> |
+
+</div>
+</div>
+
+<div v-click="2" class="col-start-1 row-start-1">
+
+On sépare en deux tables, reliées par `user_id` :
+
+<div class="grid grid-cols-2 gap-6">
+<div>
+
+users
+
+| user_id | user_name |
+| --- | --- |
+| <span v-mark.circle.red="3">1</span> | Discord |
+
+</div>
+<div>
+
+contact
+
+| user_id | phone_number | email |
+| --- | --- | --- |
+| <span v-mark.circle.red="3">1</span> | 0601020304 | <discord@example.com> |
+
+</div>
+</div>
+
+</div>
+
+</div>
+
+<!--
+Le JSON est hiérarchique : un user contient son contact
+
+La base, elle, ne connaît que des tables plates. La jointure relie deux tables par une clé
+
+Une table users, une table contact : user_id dans contact est la clé étrangère vers users
+-->
 
 ---
 layout: TwoColumnsTitle
@@ -105,45 +118,200 @@ glowSeed: 1144
 
 users
 
-| id  | name         |
-| --- | ------------ |
-| <span v-mark.circle.red="1">1</span> | Discord      |
-| <span v-mark.box.green="2">2</span> | Rainbow Dash |
-| <span v-mark.circle.blue="3">3</span> | Pinkie Pie   |
+| id  | name         | <span v-click="4"><b>contact_id</b></span> |
+| -- | -- | -- |
+| 1 | Discord      | <span v-click="4"><span v-mark.circle.red="5">101</span></span> |
+| 2 | Rainbow Dash | <span v-click="4"><span v-mark.box.green="6">102</span></span> |
+| 3 | Pinkie Pie   | <span v-click="4"><span v-mark.circle.blue="7">103</span></span> |
 
-phone
+<div v-click="2">
 
-| user_id | phone_number |
+contact
+
+| id | phone_number |
 | -- | -- |
-| <span v-mark.circle.red="1">1</span> | 0601020304 |
-| <span v-mark.box.green="2">2</span> | 0602030405 |
-| <span v-mark.circle.blue="3">3</span> | 0603040506 |
-
-::right::
-
-<div v-click.at="4">
-
-```kotlin
-class User(
-    val id: Long?,
-    val name: String,
-    val phone: Phone,
-)
-
-class Phone(
-    val userId: Long,
-    val phoneNumber: String,
-)
-```
+| <span v-mark.circle.red="5">101</span> | 0601020304 |
+| <span v-mark.box.green="6">102</span> | 0602030405 |
+| <span v-mark.circle.blue="7">103</span> | 0603040506 |
 
 </div>
 
-<style>
-td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
-</style>
+::right::
+
+<div v-click="1">
+
+````md magic-move {at:3}
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+````
+
+</div>
 
 <!--
-Un user a un seul phone, un phone appartient à un seul user
+Étapes 1 et 2 : deux entités, deux tables, chacune avec son id
+
+Étape 3 : on modélise l'objet naturellement, un user contient son ContactEntity. Ça ne suffit pas en base : il faut dire comment relier les deux
+
+Étape 4 : la colonne contact_id dans users porte la relation en base
+
+Étapes 5 à 7 : chaque contact_id pointe vers l'id de la ligne contact correspondante
+
+@OneToOne : la relation est de 1 vers 1, un user a un seul contact et un contact appartient à un seul user. Sans lui, Hibernate ne reconnaît pas contact comme une relation vers une autre entité
+
+@JoinColumn : donne le nom de la colonne de clé étrangère (contact_id) et dit qu'elle est dans la table users. C'est lui qui fait le lien en base
 -->
 
 ---
@@ -166,7 +334,7 @@ users
 | 2   | Rainbow Dash |
 | <span v-mark.circle.blue="2">3</span> | Pinkie Pie   |
 
-phone
+contact
 
 | id | user_id | phone_number |
 | -- | -- | -- |
@@ -182,10 +350,10 @@ phone
 class User(
     val id: Long?,
     val name: String,
-    val phones: List<Phone>,
+    val contacts: List<Contact>,
 )
 
-class Phone(
+class Contact(
     val id: Long?,
     val userId: Long,
     val phoneNumber: String,
@@ -199,7 +367,7 @@ td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 </style>
 
 <!--
-Un user a plusieurs phones : on navigue du user vers ses phones
+Un user a plusieurs contacts : on navigue du user vers ses contacts
 -->
 
 ---
@@ -214,7 +382,7 @@ glowSeed: 1144
 
 ::left::
 
-phone
+contact
 
 | id | phone_number | user_id |
 | -- | -- | -- |
@@ -235,7 +403,7 @@ users
 <div v-click.at="3">
 
 ```kotlin
-class Phone(
+class Contact(
     val id: Long?,
     val phoneNumber: String,
     val user: User,
@@ -254,7 +422,7 @@ td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 </style>
 
 <!--
-Les mêmes tables que le One-To-Many : seul le sens de navigation change, du phone vers son user
+Les mêmes tables que le One-To-Many : seul le sens de navigation change, du contact vers son user
 -->
 
 ---
@@ -331,127 +499,24 @@ layout: full
 class: text-left
 ---
 
-## Direction
+## TL;DR : les annotations de relation
 
-Une relation peut être unidirectionnelle ie je ne peux aller que de l'objet A vers l'objet B
+- `@JoinColumn` : la colonne de clé étrangère est dans la table de cette entité (côté propriétaire)
+- `@JoinTable` : une table intermédiaire porte les clés étrangères (ex. `@ManyToMany`)
+- `mappedBy` : côté inverse, désigne le champ propriétaire ; aucune colonne n'est ajoutée ici
 
-ou bi-directionnel ie je peux aller de A à B et de B à A.
-
----
-layout: full
-class: text-left
----
-
-## Join-Column
+<br/>
 
 ```kotlin
 @JoinColumn(name = "user_id", referencedColumnName = "id")
 ```
 
-L'annotation @JoinColumn permet de fournir à hibernate des informations sur la manière de lier les entités.
-
 name : nom de la colonne de clé étrangère
 
 referencedColumnName : la colonne de l'autre entité utilisée pour la jointure, son id par défaut
 
----
-layout: TwoColumnsTitle
-class: text-left
-routeAlias: one-to-one-uni
----
-
-::title::
-
-## One-To-One unidirectionnel
-
-::left::
-
-````md magic-move
-```kotlin{all|14}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-)
-
-@Entity
-@Table(name = "phone")
-class PhoneEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val user: UserEntity,
-    val phoneNumber: String,
-)
-```
-```kotlin {14-15}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-)
-
-@Entity
-@Table(name = "phone")
-class PhoneEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    @OneToOne
-    val user: UserEntity,
-    val phoneNumber: String,
-)
-```
-```kotlin {14-16|all}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-)
-
-@Entity
-@Table(name = "phone")
-class PhoneEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    @OneToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
-    val phoneNumber: String,
-)
-```
-````
-
-::right::
-
-<div v-click class="db-tables">
-
-users
-
-| id | name |
-| --- | --- |
-| 1 | Discord |
-| 2 | Rainbow Dash |
-| 3 | Pinkie Pie |
-
-phone
-
-| id | **user_id** | phone_number |
-| --- | --- | --- |
-| 1 | 1 | 0601020304 |
-| 2 | 2 | 0602030405 |
-| 3 | 3 | 0603040506 |
-
-</div>
-
 <!--
-La clé étrangère est sur phone : la relation ne se lit que de Phone vers User
-
-Deux tables : user_id est sur phone, et il ne se répète pas
+Ces trois annotations reviennent dans tous les mappings qui suivent
 -->
 
 ---
@@ -474,41 +539,20 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
-    @OneToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
     val phoneNumber: String,
 )
 ```
-```kotlin {7}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    var phone: PhoneEntity? = null,
-)
-
-@Entity
-@Table(name = "phone")
-class PhoneEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    @OneToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
-    val phoneNumber: String,
-)
-```
-```kotlin {7-9}
+```kotlin
 @Entity
 @Table(name = "users")
 class UserEntity(
@@ -516,41 +560,39 @@ class UserEntity(
     val id: Long?,
     val name: String,
     @OneToOne
-    @JoinColumn(name = "phone_id")
-    var phone: PhoneEntity? = null,
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
-    @OneToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
     val phoneNumber: String,
+    var user: UserEntity? = null,
 )
 ```
-```kotlin {7-8|all}
+```kotlin
 @Entity
 @Table(name = "users")
 class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    @OneToOne(mappedBy = "user")
-    var phone: PhoneEntity? = null,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
-    @OneToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
     val phoneNumber: String,
+    @OneToOne(mappedBy = "contact")
+    var user: UserEntity? = null,
 )
 ```
 ````
@@ -561,32 +603,28 @@ class PhoneEntity(
 
 users
 
-| id | name |
-| --- | --- |
-| 1 | Discord |
-| 2 | Rainbow Dash |
-| 3 | Pinkie Pie |
-
-phone
-
-| id | **user_id** | phone_number |
+| id | name | **contact_id** |
 | --- | --- | --- |
-| 1 | 1 | 0601020304 |
-| 2 | 2 | 0602030405 |
-| 3 | 3 | 0603040506 |
+| 1 | Discord | 101 |
+| 2 | Rainbow Dash | 102 |
+| 3 | Pinkie Pie | 103 |
+
+contact
+
+| id | phone_number |
+| --- | --- |
+| 101 | 0601020304 |
+| 102 | 0602030405 |
+| 103 | 0603040506 |
 
 </div>
 
 <!--
-L'usage de var et du nullable permet de créer les objets puis les imbriquer
+Le côté propriétaire est users : il porte contact_id, comme dans le unidirectionnel
 
-Avec un @JoinColumn de chaque côté, il y a deux clés étrangères : une par table
+Le côté inverse est ContactEntity : mappedBy désigne le champ de UserEntity qui porte la clé, et n'ajoute aucune colonne
 
-Le côté qui porte la clé étrangère est le côté propriétaire. L'autre côté dit mappedBy : il n'ajoute aucune colonne et relit celle du propriétaire
-
-Le mapping devient bi-directionnel
-
-La base est la même qu'en unidirectionnel : le bi-directionnel ne change que le code
+Le var et le nullable permettent de créer le contact avant de lui rattacher son user
 -->
 
 ---
@@ -609,12 +647,12 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val phones: MutableList<PhoneEntity> = mutableListOf(),
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val phoneNumber: String,
@@ -628,12 +666,12 @@ class UserEntity(
     val id: Long?,
     val name: String,
     @OneToMany
-    val phones: MutableList<PhoneEntity> = mutableListOf(),
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val phoneNumber: String,
@@ -647,13 +685,13 @@ class UserEntity(
     val id: Long?,
     val name: String,
     @OneToMany
-    @JoinColumn(name = "user_id") // la FK est sur phone
-    val phones: MutableList<PhoneEntity> = mutableListOf(),
+    @JoinColumn(name = "user_id") // la FK est sur contact
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val phoneNumber: String,
@@ -673,7 +711,7 @@ users
 | 2 | Rainbow Dash |
 | 3 | Pinkie Pie |
 
-phone
+contact
 
 | id | **user_id** | phone_number |
 | --- | --- | --- |
@@ -688,7 +726,7 @@ One-to-many unidirectionnel
 
 MutableList : Hibernate remplace la collection, et on doit pouvoir y ajouter ou en retirer un élément
 
-Deux tables : user_id est sur phone, même si PhoneEntity ne connaît pas User, et il se répète
+Deux tables : user_id est sur contact, même si ContactEntity ne connaît pas User, et il se répète
 -->
 
 ---
@@ -712,13 +750,13 @@ class UserEntity(
     val id: Long?,
     val name: String,
     @OneToMany
-    @JoinColumn(name = "user_id") // la FK est sur phone
-    val phones: MutableList<PhoneEntity> = mutableListOf(),
+    @JoinColumn(name = "user_id") // la FK est sur contact
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val phoneNumber: String,
@@ -732,13 +770,13 @@ class UserEntity(
     val id: Long?,
     val name: String,
     @OneToMany
-    @JoinColumn(name = "user_id") // la FK est sur phone
-    val phones: MutableList<PhoneEntity> = mutableListOf(),
+    @JoinColumn(name = "user_id") // la FK est sur contact
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     @ManyToOne
@@ -755,12 +793,12 @@ class UserEntity(
     val id: Long?,
     val name: String,
     @OneToMany(mappedBy = "user")
-    val phones: MutableList<PhoneEntity> = mutableListOf(),
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     @ManyToOne
@@ -777,12 +815,12 @@ class UserEntity(
     val id: Long?,
     val name: String,
     @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL])
-    val phones: MutableList<PhoneEntity> = mutableListOf(),
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
-@Table(name = "phone")
-class PhoneEntity(
+@Table(name = "contact")
+class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     @ManyToOne
@@ -805,7 +843,7 @@ users
 | 2 | Rainbow Dash |
 | 3 | Pinkie Pie |
 
-phone
+contact
 
 | id | **user_id** | phone_number |
 | --- | --- | --- |
@@ -820,7 +858,7 @@ ManyToOne pour le rendre bi-directionnel
 
 Le many porte la clé étrangère : c'est lui le propriétaire, le côté OneToMany passe en mappedBy
 
-La cascade propage l'enregistrement du user à ses phones
+La cascade propage l'enregistrement du user à ses contacts
 
 La base est la même qu'en One-To-Many unidirectionnel
 -->
@@ -983,11 +1021,11 @@ La cascade propage une opération sur une entité à ses enfants : enregistrer o
 </style>
 
 <!--
-Un phone appartient à son user : ALL convient
+Un contact appartient à son user : ALL convient
 
 Un groupe est partagé : avec ALL, supprimer un user tente de supprimer ses groupes, et la base refuse dès qu'un autre user y est lié. D'où PERSIST sur le Many-To-Many
 
-Avec PERSIST seul sur phones, save() d'un user existant n'enregistre pas ses nouveaux phones : il insère une ligne vide, sans numéro ni user, et sans erreur
+Avec PERSIST seul sur contacts, save() d'un user existant n'enregistre pas ses nouveaux contacts : il insère une ligne vide, sans numéro ni user, et sans erreur
 -->
 
 ---
@@ -1004,20 +1042,20 @@ routeAlias: orphan-removal
 
 ```kotlin
 @OneToMany(mappedBy = "user", orphanRemoval = true)
-val phones: MutableList<PhoneEntity> = mutableListOf(),
+val contacts: MutableList<ContactEntity> = mutableListOf(),
 ```
 
 ```kotlin
-user.phones.removeIf { it.id == phoneId }
+user.contacts.removeIf { it.id == contactId }
 ```
 
-Retirer un phone de la liste le supprime de la base.
+Retirer un contact de la liste le supprime de la base.
 
 ::right::
 
 <div v-click class="db-tables">
 
-| Sur `phones` | retirer de la liste | supprimer le user |
+| Sur `contacts` | retirer de la liste | supprimer le user |
 | --- | --- | --- |
 | rien | rien | erreur FK |
 | `cascade = [REMOVE]` | rien | supprimés |
@@ -1026,11 +1064,11 @@ Retirer un phone de la liste le supprime de la base.
 </div>
 
 <!--
-orphanRemoval : un phone retiré de la liste est supprimé de la base
+orphanRemoval : un contact retiré de la liste est supprimé de la base
 
-REMOVE ne réagit qu'à la suppression du user : un phone retiré de la liste reste en base
+REMOVE ne réagit qu'à la suppression du user : un contact retiré de la liste reste en base
 
-Sans rien, on ne peut pas supprimer un user qui a des phones : la clé étrangère l'en empêche
+Sans rien, on ne peut pas supprimer un user qui a des contacts : la clé étrangère l'en empêche
 -->
 
 ---
