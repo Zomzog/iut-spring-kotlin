@@ -500,35 +500,165 @@ users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="1">1</span> | Discord      |
+| <span v-mark.circle.red="6">1</span> | Discord      |
 | 2   | Rainbow Dash |
-| <span v-mark.circle.blue="2">3</span> | Pinkie Pie   |
+| <span v-mark.circle.blue="7">3</span> | Pinkie Pie   |
+
+<div v-click="2">
 
 contact
 
-| id | user_id | phone_number |
+| id | phone_number | <span v-click="5"><b>user_id</b></span> |
 | -- | -- | -- |
-| 1 | <span v-mark.circle.red="1">1</span> | 0601020304 |
-| 2 | <span v-mark.circle.red="1">1</span> | 0602030405 |
-| 3 | <span v-mark.circle.blue="2">3</span> | 0603040506 |
+| 101 | 0601020304 | <span v-click="5"><span v-mark.circle.red="6">1</span></span> |
+| 102 | 0602030405 | <span v-click="5"><span v-mark.circle.red="6">1</span></span> |
+| 103 | 0603040506 | <span v-click="5"><span v-mark.circle.blue="7">3</span></span> |
+
+</div>
 
 ::right::
 
-<div v-click.at="3">
+<div v-click="1">
 
+````md magic-move {at:3}
 ```kotlin
-class User(
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contacts: List<Contact>,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
 )
 
-class Contact(
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
-    val userId: Long,
     val phoneNumber: String,
 )
 ```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToMany
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToMany
+    @JoinColumn(name = "user_id") // la FK est sur contact
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+````
 
 </div>
 
@@ -537,7 +667,110 @@ td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 </style>
 
 <!--
-Un user a plusieurs contacts : on navigue du user vers ses contacts
+Étapes 1 et 2 : deux entités, deux tables, chacune avec son id
+
+Étape 3 : on modélise l'objet naturellement, un user contient la liste de ses contacts. MutableList : on doit pouvoir ajouter ou retirer un contact
+
+Étape 4 : la clé ne peut pas être dans users, une case ne contient qu'un id. Elle va côté many : user_id dans contact, et elle se répète
+
+Étapes 5 et 6 : le user 1 a deux contacts, le user 3 un seul, le user 2 aucun
+
+@OneToMany : la relation est de 1 vers plusieurs, un user a plusieurs contacts et un contact appartient à un seul user. Sans lui, Hibernate ne reconnaît pas la liste comme une relation vers une autre entité
+
+@JoinColumn : nomme la colonne de clé étrangère. Piège : posé sur UserEntity, il désigne une colonne de la table contact. Sans lui, Hibernate passe par une table de jointure
+-->
+
+---
+layout: TwoColumnsTitle
+class: text-left
+glowSeed: 1144
+transition: fade
+routeAlias: one-to-many-bi
+---
+
+::title::
+
+## Jointures - @OneToMany bi-directionnel
+
+::left::
+
+users
+
+| id  | name         |
+| --- | ------------ |
+| <span v-mark.circle.red="false">1</span> | Discord      |
+| 2   | Rainbow Dash |
+| <span v-mark.circle.blue="false">3</span> | Pinkie Pie   |
+
+contact
+
+| id | phone_number | <b>user_id</b> |
+| -- | -- | -- |
+| 101 | 0601020304 | <span v-mark.circle.red="false">1</span> |
+| 102 | 0602030405 | <span v-mark.circle.red="false">1</span> |
+| 103 | 0603040506 | <span v-mark.circle.blue="false">3</span> |
+
+::right::
+
+````md magic-move
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToMany
+    @JoinColumn(name = "user_id") // la FK est sur contact
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToMany(mappedBy = "user")
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    val user: UserEntity,
+)
+```
+````
+
+<style>
+td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+</style>
+
+<!--
+On repart de la fin du slide précédent : mêmes tables, même code
+
+Le @JoinColumn passe de l'autre côté : le côté many porte la clé, c'est lui le propriétaire, avec @ManyToOne
+
+Le côté OneToMany passe en mappedBy : il relit la clé portée par le champ user de ContactEntity
+
+Les tables ne bougent pas : c'est la même colonne user_id
+
+Comme pour le OneToOne, seul le propriétaire est enregistré : ajouter un contact à user.contacts sans renseigner contact.user n'écrit pas la relation en base
 -->
 
 ---
@@ -671,7 +904,7 @@ class: text-left
 
 ## TL;DR : les annotations de relation
 
-- `@JoinColumn` : la colonne de clé étrangère est dans la table de cette entité (côté propriétaire)
+- `@JoinColumn` : nomme la colonne de clé étrangère, dans la table de cette entité (côté propriétaire), sauf sur un `@OneToMany` où elle est dans la table du côté many
 - `@JoinTable` : une table intermédiaire porte les clés étrangères (ex. `@ManyToMany`)
 - `mappedBy` : côté inverse, désigne le champ propriétaire ; aucune colonne n'est ajoutée ici
 
@@ -686,243 +919,7 @@ name : nom de la colonne de clé étrangère
 referencedColumnName : la colonne de l'autre entité utilisée pour la jointure, son id par défaut
 
 <!--
-Ces trois annotations reviennent dans tous les mappings qui suivent
--->
-
----
-layout: TwoColumnsTitle
-class: text-left
-routeAlias: one-to-many-uni
----
-
-::title::
-
-## One-To-Many unidirectionnel
-
-::left::
-
-````md magic-move
-```kotlin
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val phoneNumber: String,
-)
-```
-```kotlin {7}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToMany
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val phoneNumber: String,
-)
-```
-```kotlin {7-8|all}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToMany
-    @JoinColumn(name = "user_id") // la FK est sur contact
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val phoneNumber: String,
-)
-```
-````
-
-::right::
-
-<div v-click class="db-tables">
-
-users
-
-| id | name |
-| --- | --- |
-| 1 | Discord |
-| 2 | Rainbow Dash |
-| 3 | Pinkie Pie |
-
-contact
-
-| id | **user_id** | phone_number |
-| --- | --- | --- |
-| 1 | 1 | 0601020304 |
-| 2 | 1 | 0602030405 |
-| 3 | 3 | 0603040506 |
-
-</div>
-
-<!--
-One-to-many unidirectionnel
-
-MutableList : Hibernate remplace la collection, et on doit pouvoir y ajouter ou en retirer un élément
-
-Deux tables : user_id est sur contact, même si ContactEntity ne connaît pas User, et il se répète
--->
-
----
-layout: TwoColumnsTitle
-class: text-left
-routeAlias: many-to-one
----
-
-::title::
-
-## Many-To-One
-
-::left::
-
-````md magic-move
-```kotlin
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToMany
-    @JoinColumn(name = "user_id") // la FK est sur contact
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val phoneNumber: String,
-)
-```
-```kotlin {17-19}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToMany
-    @JoinColumn(name = "user_id") // la FK est sur contact
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
-    val phoneNumber: String,
-)
-```
-```kotlin {7}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToMany(mappedBy = "user")
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
-    val phoneNumber: String,
-)
-```
-```kotlin {7|all}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL])
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    val user: UserEntity,
-    val phoneNumber: String,
-)
-```
-````
-
-::right::
-
-<div v-click class="db-tables">
-
-users
-
-| id | name |
-| --- | --- |
-| 1 | Discord |
-| 2 | Rainbow Dash |
-| 3 | Pinkie Pie |
-
-contact
-
-| id | **user_id** | phone_number |
-| --- | --- | --- |
-| 1 | 1 | 0601020304 |
-| 2 | 1 | 0602030405 |
-| 3 | 3 | 0603040506 |
-
-</div>
-
-<!--
-ManyToOne pour le rendre bi-directionnel
-
-Le many porte la clé étrangère : c'est lui le propriétaire, le côté OneToMany passe en mappedBy
-
-La cascade propage l'enregistrement du user à ses contacts
-
-La base est la même qu'en One-To-Many unidirectionnel
+Résumé de ce qu'on vient de voir avec le OneToOne et le OneToMany
 -->
 
 ---
