@@ -1,30 +1,6 @@
 ---
 layout: full
 class: text-left
-hideInToc: false
----
-
-## TL;DR Jointures
-
-| Relation | Côté propriétaire | Côté inverse | Clé étrangère |
-| --- | --- | --- | --- |
-| One-to-One | `@OneToOne` + `@JoinColumn` | `@OneToOne` + `mappedBy` | sur la table du propriétaire |
-| One-to-Many / Many-to-One | `@ManyToOne` + `@JoinColumn` | `@OneToMany` + `mappedBy` | sur la table du côté many |
-| Many-to-Many | `@ManyToMany` + `@JoinTable` | `@ManyToMany` + `mappedBy` | dans la table de jointure |
-
-<br/>
-
-`@JoinColumn` côté propriétaire, `mappedBy` côté inverse.
-
-<!--
-En amphi : ce TL;DR puis « Choisir sa jointure »
-
-Les variantes qui suivent sont une référence à relire pendant le TD, avec le SQL généré
--->
-
----
-layout: full
-class: text-left
 ---
 
 ## Choisir sa jointure
@@ -584,3 +560,41 @@ CREATE TABLE user_group (
 <!--
 Un utilisateur peut appartenir à plusieurs groupes, un groupe peut contenir plusieurs utilisateurs.
 -->
+
+---
+layout: full
+class: text-left
+---
+
+## Test Jpa
+
+Spring propose des tests de "Layer".
+
+Ces tests ne lancent qu'une partie de l'application.
+
+Pour JPA, il faut remplacer @SpringBootTest par @DataJpaTest.
+
+---
+layout: full
+class: text-left
+---
+
+## Test Jpa
+
+```kotlin{1|3-4|all}
+@DataJpaTest
+class DemoRepositoryTest {
+    @Autowired
+    private lateinit var jpaRepository: DemoRepository
+
+    @Test
+    fun `find one existing`() {
+       // GIVEN
+        jpaRepository.save(DemoEntity(randomUUID(), "name"))
+        // WHEN
+        val result = jpaRepository.findAllByName("name")
+        // THEN
+        assertThat(result).hasSize(1)
+    }
+}
+```

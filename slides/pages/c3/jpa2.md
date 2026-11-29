@@ -1208,24 +1208,85 @@ layout: full
 class: text-left
 ---
 
-## TL;DR : les annotations de relation
+## Cascades : enregistrer et supprimer
 
-- `@JoinColumn` : nomme la colonne de clé étrangère, dans la table de cette entité (côté propriétaire), sauf sur un `@OneToMany` où elle est dans la table du côté many
-- `@JoinTable` : une table intermédiaire porte les clés étrangères (ex. `@ManyToMany`)
-- `mappedBy` : côté inverse, désigne le champ propriétaire ; aucune colonne n'est ajoutée ici
-
-<br/>
-
+````md magic-move
 ```kotlin
-@JoinColumn(name = "user_id", referencedColumnName = "id")
+@OneToMany
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
+
+val user = UserEntity(null, "Discord")
+user.contacts.add(ContactEntity(null, "0601020304"))
+userRepository.save(user) // échoue : le contact n'est pas encore enregistré
 ```
+```kotlin
+@OneToMany
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
 
-name : nom de la colonne de clé étrangère
+val contact = contactRepository.save(ContactEntity(null, "0601020304"))
+val user = UserEntity(null, "Discord")
+user.contacts.add(contact)
+userRepository.save(user)
+```
+```kotlin
+@OneToMany(cascade = [CascadeType.PERSIST])
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
 
-referencedColumnName : la colonne de l'autre entité utilisée pour la jointure, son id par défaut
+val user = UserEntity(null, "Discord")
+user.contacts.add(ContactEntity(null, "0601020304"))
+userRepository.save(user) // persist du user, puis de ses contacts
+```
+```kotlin
+@OneToMany(cascade = [CascadeType.PERSIST])
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
+
+val user = userRepository.save(UserEntity(null, "Discord"))
+user.contacts.add(ContactEntity(null, "0601020304"))
+userRepository.save(user) // id renseigné : merge, le contact est enregistré vide
+```
+```kotlin
+@OneToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
+
+val user = userRepository.save(UserEntity(null, "Discord"))
+user.contacts.add(ContactEntity(null, "0601020304"))
+userRepository.save(user) // merge du user, puis de ses contacts
+```
+```kotlin
+@OneToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
+
+userRepository.delete(user) // le user est supprimé, ses contacts restent avec user_id à null
+```
+```kotlin
+@OneToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE])
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
+
+userRepository.delete(user) // le user et ses contacts sont supprimés
+```
+````
 
 <!--
-Résumé de ce qu'on vient de voir avec le OneToOne, le OneToMany, le ManyToOne et le ManyToMany
+Le problème : le contact est neuf, et rien ne dit à Hibernate de l'enregistrer avec le user. Il refuse d'enregistrer un user qui pointe vers un contact pas encore enregistré
+
+Sans cascade, il faut deux save : le contact d'abord, puis le user
+
+PERSIST : save() d'un user neuf (id null) fait un persist, qui se propage aux contacts. Un seul save suffit
+
+User existant : save() avec un id renseigné fait un merge. PERSIST ne se propage pas au merge : Hibernate insère un contact vide, sans numéro, et sans erreur
+
+MERGE : le merge se propage, le contact est enregistré avec son numéro
+
+delete() sans REMOVE : le user est supprimé, ses contacts restent en base avec user_id à null
+
+REMOVE : la suppression se propage, les contacts partent avec le user
 -->
 
 ---
@@ -1271,9 +1332,7 @@ La cascade propage une opération sur une entité à ses enfants : enregistrer o
 <!--
 Un contact appartient à son user : ALL convient
 
-Un groupe est partagé : avec ALL, supprimer un user tente de supprimer ses groupes, et la base refuse dès qu'un autre user y est lié. D'où PERSIST sur le Many-To-Many
-
-Avec PERSIST seul sur contacts, save() d'un user existant n'enregistre pas ses nouveaux contacts : il insère une ligne vide, sans numéro ni user, et sans erreur
+Un groupe est partagé : avec ALL, supprimer un user tente de supprimer ses groupes, et la base refuse dès qu'un autre user y est lié. Sur un Many-To-Many, pas de REMOVE, donc pas de ALL
 -->
 
 ---
@@ -1289,12 +1348,14 @@ routeAlias: orphan-removal
 ::left::
 
 ```kotlin
-@OneToMany(mappedBy = "user", orphanRemoval = true)
-val contacts: MutableList<ContactEntity> = mutableListOf(),
+@OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
 ```
 
 ```kotlin
-user.contacts.removeIf { it.id == contactId }
+user.contacts.removeIf { it.phoneNumber == "0601020304" }
+userRepository.save(user)
 ```
 
 Retirer un contact de la liste le supprime de la base.
@@ -1303,56 +1364,86 @@ Retirer un contact de la liste le supprime de la base.
 
 <div v-click class="db-tables">
 
-| Sur `contacts` | retirer de la liste | supprimer le user |
+| Sur `contacts` | retirer de la liste puis `save()` | `delete()` du user |
 | --- | --- | --- |
-| rien | rien | erreur FK |
-| `cascade = [REMOVE]` | rien | supprimés |
-| `orphanRemoval = true` | supprimé | supprimés |
+| rien | gardé, `user_id` à null | gardés, `user_id` à null |
+| `cascade = [ALL]` | gardé, `user_id` à null | supprimés |
+| `ALL` + `orphanRemoval` | supprimé | supprimés |
 
 </div>
 
 <!--
-orphanRemoval : un contact retiré de la liste est supprimé de la base
+orphanRemoval : un contact retiré de la liste n'appartient plus à personne, il est supprimé de la base
 
-REMOVE ne réagit qu'à la suppression du user : un contact retiré de la liste reste en base
+ALL, donc REMOVE, ne réagit qu'à la suppression du user : un contact retiré de la liste reste en base, avec user_id à null
 
-Sans rien, on ne peut pas supprimer un user qui a des contacts : la clé étrangère l'en empêche
+Sans cascade, supprimer le user garde ses contacts avec user_id à null. En bidirectionnel avec mappedBy, la même suppression échoue sur la clé étrangère : c'est contact qui est propriétaire, le user ne détache pas ses contacts
 -->
 
 ---
 layout: full
 class: text-left
+hideInToc: false
 ---
 
-## Test Jpa
+## TL;DR Jointures
 
-Spring propose des tests de "Layer".
+<div class="grid grid-cols-3 gap-4">
+<div class="rounded-lg border border-white/20 bg-white/5 p-4">
 
-Ces tests ne lancent qu'une partie de l'application.
+<div class="text-lg font-bold mb-2"><code>@JoinColumn</code></div>
 
-Pour JPA, il faut remplacer @SpringBootTest par @DataJpaTest.
+Nomme la colonne de clé étrangère.
 
----
-layout: full
-class: text-left
----
+Elle est dans la table de l'entité qui porte l'annotation, sauf sur un `@OneToMany` : elle est alors côté many.
 
-## Test Jpa
-
-```kotlin{1|3-4|all}
-@DataJpaTest
-class DemoRepositoryTest {
-    @Autowired
-    private lateinit var jpaRepository: DemoRepository
-
-    @Test
-    fun `find one existing`() {
-       // GIVEN
-        jpaRepository.save(DemoEntity(randomUUID(), "name"))
-        // WHEN
-        val result = jpaRepository.findAllByName("name")
-        // THEN
-        assertThat(result).hasSize(1)
-    }
-}
+```kotlin
+@JoinColumn(name = "user_id")
 ```
+
+`referencedColumnName` : la colonne visée, l'id par défaut.
+
+</div>
+<div class="rounded-lg border border-white/20 bg-white/5 p-4">
+
+<div class="text-lg font-bold mb-2"><code>@JoinTable</code></div>
+
+Décrit une table de jointure : une ligne par couple.
+
+`joinColumns` vers l'entité qui porte l'annotation, `inverseJoinColumns` vers l'autre.
+
+```kotlin
+@JoinTable(name = "user_group")
+```
+
+</div>
+<div class="rounded-lg border border-white/20 bg-white/5 p-4">
+
+<div class="text-lg font-bold mb-2"><code>mappedBy</code></div>
+
+Côté inverse d'une relation bidirectionnelle.
+
+Relit la clé du côté propriétaire et n'ajoute aucune colonne. Seul le propriétaire est enregistré.
+
+```kotlin
+@OneToMany(mappedBy = "user")
+```
+
+</div>
+</div>
+
+<br/>
+
+| Relation | Côté propriétaire | Côté inverse | Clé étrangère |
+| --- | --- | --- | --- |
+| One-to-One | `@OneToOne` + `@JoinColumn` | `@OneToOne` + `mappedBy` | sur la table du propriétaire |
+| One-to-Many / Many-to-One | `@ManyToOne` + `@JoinColumn` | `@OneToMany` + `mappedBy` | sur la table du côté many |
+| Many-to-Many | `@ManyToMany` + `@JoinTable` | `@ManyToMany` + `mappedBy` | dans la table de jointure |
+
+<!--
+Résumé de toute la partie : trois annotations pour toutes les jointures, puis où elles se placent pour chaque relation
+
+En amphi : ce TL;DR puis « Choisir sa jointure »
+
+Les variantes qui suivent sont une référence à relire pendant le TD, avec le SQL généré en face
+-->

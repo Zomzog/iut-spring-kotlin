@@ -19,8 +19,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 /*
  * Le code des slides de relations, presque mot pour mot : un object par slide de c3/jpa3.md.
  * Les fins de magic-move de c3/jpa2.md sont les mêmes que ces slides.
- * Les slides Cascades et orphanRemoval de c3/jpa2.md reposent sur OneToManyBi, OneToManyOrphanRemoval,
- * OneToManyCascadePersist, OneToManyCascadeMerge, OneToManyCascadeRemove et ManyToManyCascadeAll.
+ * Les slides Cascades et orphanRemoval de c3/jpa2.md reposent sur les objects Uni* (One-to-Many unidirectionnel),
+ * en fin de fichier. La note sur le Many-To-Many repose sur ManyToManyCascadeAll, celle sur le bidirectionnel sur OneToManyBi.
  *
  * Hors de bzh.zomzog.iut.amphi : ce package est scanné par les @DataJpaTest, et ces @Entity portent
  * les mêmes noms que celles de Database.kt.
@@ -532,4 +532,165 @@ object OneToManyCascadeRemove {
     interface UserRepository : JpaRepository<UserEntity, Long>
 
     val entities = arrayOf(UserEntity::class, PhoneEntity::class)
+}
+
+/*
+ * Partie Cascades de c3/jpa2.md : One-to-Many unidirectionnel (@JoinColumn côté user), une variante par cascade.
+ */
+
+/** Cascades : One-to-Many unidirectionnel sans cascade. */
+object UniNoCascade {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToMany
+        @JoinColumn(name = "user_id")
+        val contacts: MutableList<ContactEntity> = mutableListOf(),
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+    interface ContactRepository : JpaRepository<ContactEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** Cascades : One-to-Many unidirectionnel avec PERSIST. */
+object UniPersist {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToMany(cascade = [CascadeType.PERSIST])
+        @JoinColumn(name = "user_id")
+        val contacts: MutableList<ContactEntity> = mutableListOf(),
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** Cascades : One-to-Many unidirectionnel avec PERSIST et MERGE. */
+object UniPersistMerge {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
+        @JoinColumn(name = "user_id")
+        val contacts: MutableList<ContactEntity> = mutableListOf(),
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** Cascades : One-to-Many unidirectionnel avec REMOVE. */
+object UniRemove {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToMany(cascade = [CascadeType.REMOVE])
+        @JoinColumn(name = "user_id")
+        val contacts: MutableList<ContactEntity> = mutableListOf(),
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** Cascades : One-to-Many unidirectionnel avec ALL. */
+object UniAll {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToMany(cascade = [CascadeType.ALL])
+        @JoinColumn(name = "user_id")
+        val contacts: MutableList<ContactEntity> = mutableListOf(),
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** Cascades : One-to-Many unidirectionnel avec ALL et orphanRemoval. */
+object UniAllOrphan {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+        @JoinColumn(name = "user_id")
+        val contacts: MutableList<ContactEntity> = mutableListOf(),
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
 }
