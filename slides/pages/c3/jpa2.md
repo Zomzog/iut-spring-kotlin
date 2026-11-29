@@ -22,6 +22,18 @@ flowchart LR
     User --> Contact
 ```
 
+```kotlin
+class User(
+    val contact: Contact,
+)
+class Contact(
+    val phoneNumber: String,
+)
+
+user.contact // ok
+contact.user // n'existe pas
+```
+
 </div>
 <div v-click>
 
@@ -30,6 +42,19 @@ Bidirectionnelle : on peut aller de A vers B et de B vers A
 ```mermaid
 flowchart LR
     User <--> Contact
+```
+
+```kotlin {6,10}
+class User(
+    val contact: Contact,
+)
+class Contact(
+    val phoneNumber: String,
+    var user: User?,
+)
+
+user.contact // ok
+contact.user // ok
 ```
 
 </div>
@@ -299,6 +324,10 @@ class ContactEntity(
 ````
 
 </div>
+
+<style>
+td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+</style>
 
 <!--
 Étapes 1 et 2 : deux entités, deux tables, chacune avec son id
