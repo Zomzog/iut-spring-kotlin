@@ -17,10 +17,16 @@ class: text-left
 
 Unidirectionnelle : on ne peut aller que de A vers B
 
+<div v-click>
+
 ```mermaid
 flowchart LR
     User --> Contact
 ```
+
+</div>
+
+<div v-click>
 
 ```kotlin
 class User(
@@ -30,21 +36,34 @@ class Contact(
     val phoneNumber: String,
 )
 
+
 user.contact // ok
 contact.user // n'existe pas
 ```
 
 </div>
+
+</div>
+<div>
+
 <div v-click>
 
-Bidirectionnelle : on peut aller de A vers B et de B vers A
+Bidirectionnelle : de A vers B et de B vers A
+
+</div>
+
+<div v-click>
 
 ```mermaid
 flowchart LR
     User <--> Contact
 ```
 
-```kotlin {6,10}
+</div>
+
+<div v-click>
+
+```kotlin
 class User(
     val contact: Contact,
 )
@@ -56,6 +75,8 @@ class Contact(
 user.contact // ok
 contact.user // ok
 ```
+
+</div>
 
 </div>
 </div>
@@ -83,7 +104,7 @@ class: text-left
 <div v-click.hide="2" class="col-start-1 row-start-1">
 <div v-click="1">
 
-Une jointure donne une seule table à plat :
+Sans jointure, une seule table à plat :
 
 | user_id | user_name | contact_phone_number | contact_email |
 | --- | --- | --- | --- |
@@ -133,6 +154,7 @@ Une table users, une table contact : user_id dans contact est la clé étrangèr
 layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
+transition: fade
 ---
 
 ::title::
@@ -327,6 +349,8 @@ class ContactEntity(
 
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+p:has(+ table) { margin-bottom: 0.5rem; }
+table { font-size: 85%; }
 </style>
 
 <!--
@@ -361,17 +385,17 @@ users
 
 | id  | name         | <b>contact_id</b> |
 | -- | -- | -- |
-| 1 | Discord      | <span v-mark.circle.red="false">101</span> |
-| 2 | Rainbow Dash | <span v-mark.box.green="false">102</span> |
-| 3 | Pinkie Pie   | <span v-mark.circle.blue="false">103</span> |
+| 1 | Discord      | <span v-mark.circle.red="'+0'">101</span> |
+| 2 | Rainbow Dash | <span v-mark.box.green="'+0'">102</span> |
+| 3 | Pinkie Pie   | <span v-mark.circle.blue="'+0'">103</span> |
 
 contact
 
 | id | phone_number | <span v-click="[2, 3]"><b>user_id</b> 🤢</span> |
 | -- | -- | -- |
-| <span v-mark.circle.red="false">101</span> | 0601020304 | <span v-click="[2, 3]">1</span> |
-| <span v-mark.box.green="false">102</span> | 0602030405 | <span v-click="[2, 3]">2</span> |
-| <span v-mark.circle.blue="false">103</span> | 0603040506 | <span v-click="[2, 3]">3</span> |
+| <span v-mark.circle.red="'+0'">101</span> | 0601020304 | <span v-click="[2, 3]">1</span> |
+| <span v-mark.box.green="'+0'">102</span> | 0602030405 | <span v-click="[2, 3]">2</span> |
+| <span v-mark.circle.blue="'+0'">103</span> | 0603040506 | <span v-click="[2, 3]">3</span> |
 
 ::right::
 
@@ -468,6 +492,8 @@ class ContactEntity(
 
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+p:has(+ table) { margin-bottom: 0.5rem; }
+table { font-size: 85%; }
 </style>
 
 <!--
@@ -664,6 +690,8 @@ class ContactEntity(
 
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+p:has(+ table) { margin-bottom: 0.5rem; }
+table { font-size: 85%; }
 </style>
 
 <!--
@@ -698,17 +726,17 @@ users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="false">1</span> | Discord      |
+| <span v-mark.circle.red="'+0'">1</span> | Discord      |
 | 2   | Rainbow Dash |
-| <span v-mark.circle.blue="false">3</span> | Pinkie Pie   |
+| <span v-mark.circle.blue="'+0'">3</span> | Pinkie Pie   |
 
 contact
 
 | id | phone_number | <b>user_id</b> |
 | -- | -- | -- |
-| 101 | 0601020304 | <span v-mark.circle.red="false">1</span> |
-| 102 | 0602030405 | <span v-mark.circle.red="false">1</span> |
-| 103 | 0603040506 | <span v-mark.circle.blue="false">3</span> |
+| 101 | 0601020304 | <span v-mark.circle.red="'+0'">1</span> |
+| 102 | 0602030405 | <span v-mark.circle.red="'+0'">1</span> |
+| 103 | 0603040506 | <span v-mark.circle.blue="'+0'">3</span> |
 
 ::right::
 
@@ -759,6 +787,8 @@ class ContactEntity(
 
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+p:has(+ table) { margin-bottom: 0.5rem; }
+table { font-size: 85%; }
 </style>
 
 <!--
@@ -791,17 +821,17 @@ users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="false">1</span> | Discord      |
+| <span v-mark.circle.red="'+0'">1</span> | Discord      |
 | 2   | Rainbow Dash |
-| <span v-mark.circle.blue="false">3</span> | Pinkie Pie   |
+| <span v-mark.circle.blue="'+0'">3</span> | Pinkie Pie   |
 
 contact
 
 | id | phone_number | <b>user_id</b> |
 | -- | -- | -- |
-| 101 | 0601020304 | <span v-mark.circle.red="false">1</span> |
-| 102 | 0602030405 | <span v-mark.circle.red="false">1</span> |
-| 103 | 0603040506 | <span v-mark.circle.blue="false">3</span> |
+| 101 | 0601020304 | <span v-mark.circle.red="'+0'">1</span> |
+| 102 | 0602030405 | <span v-mark.circle.red="'+0'">1</span> |
+| 103 | 0603040506 | <span v-mark.circle.blue="'+0'">3</span> |
 
 ::right::
 
@@ -852,6 +882,8 @@ class ContactEntity(
 
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+p:has(+ table) { margin-bottom: 0.5rem; }
+table { font-size: 85%; }
 </style>
 
 <!--
@@ -882,7 +914,6 @@ users
 | --- | ------------ |
 | <span v-mark.circle.red="6">1</span> | Discord      |
 | <span v-mark.box.green="7">2</span> | Rainbow Dash |
-| <span v-mark.circle.blue="8">3</span> | Pinkie Pie   |
 
 <div v-click="2">
 
@@ -892,7 +923,18 @@ groups
 | -- | -- |
 | <span v-mark.circle.red="6"><span v-mark.box.green="{ at: 7, padding: 8 }">101</span></span> | Admin |
 | <span v-mark.circle.red="6">102</span> | Dev |
-| <span v-mark.circle.blue="8">103</span> | Support |
+
+</div>
+
+<div v-click="5">
+
+user_group
+
+| user_id | group_id |
+| -- | -- |
+| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">101</span> |
+| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">102</span> |
+| <span v-mark.box.green="7">2</span> | <span v-mark.box.green="7">101</span> |
 
 </div>
 
@@ -1006,24 +1048,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val groups: MutableList<GroupEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "groups")
-class GroupEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-)
-```
-```kotlin
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
     @ManyToMany
     val groups: MutableList<GroupEntity> = mutableListOf(),
 )
@@ -1064,21 +1088,10 @@ class GroupEntity(
 
 </div>
 
-<div v-click="5">
-
-user_group
-
-| user_id | group_id |
-| -- | -- |
-| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">101</span> |
-| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">102</span> |
-| <span v-mark.box.green="7">2</span> | <span v-mark.box.green="7">101</span> |
-| <span v-mark.circle.blue="8">3</span> | <span v-mark.circle.blue="8">103</span> |
-
-</div>
-
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+p:has(+ table) { margin-bottom: 0.5rem; }
+table { font-size: 85%; }
 </style>
 
 <!--
@@ -1088,7 +1101,7 @@ td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 
 Étape 4 : ni users ni groups ne peut porter la clé, il y a « plusieurs » des deux côtés. Il faut une troisième table, la table de jointure user_group, avec une ligne par couple user / groupe
 
-Étapes 5 à 7 : le user 1 est dans Admin et Dev, le user 2 dans Admin, le user 3 dans Support
+Étapes 5 et 6 : le user 1 est dans Admin et Dev, le user 2 dans Admin
 
 @ManyToMany : la relation est de plusieurs vers plusieurs, un user est dans plusieurs groupes et un groupe contient plusieurs users. Sans lui, Hibernate ne reconnaît pas la liste comme une relation vers une autre entité
 
@@ -1113,17 +1126,23 @@ users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="false">1</span> | Discord      |
-| <span v-mark.box.green="false">2</span> | Rainbow Dash |
-| <span v-mark.circle.blue="false">3</span> | Pinkie Pie   |
+| <span v-mark.circle.red="'+0'">1</span> | Discord      |
+| <span v-mark.box.green="'+0'">2</span> | Rainbow Dash |
 
 groups
 
 | id | name |
 | -- | -- |
-| <span v-mark.circle.red="false"><span v-mark.box.green="{ at: false, padding: 8 }">101</span></span> | Admin |
-| <span v-mark.circle.red="false">102</span> | Dev |
-| <span v-mark.circle.blue="false">103</span> | Support |
+| <span v-mark.circle.red="'+0'"><span v-mark.box.green="{ at: '+0', padding: 8 }">101</span></span> | Admin |
+| <span v-mark.circle.red="'+0'">102</span> | Dev |
+
+user_group
+
+| user_id | group_id |
+| -- | -- |
+| <span v-mark.circle.red="'+0'">1</span> | <span v-mark.circle.red="'+0'">101</span> |
+| <span v-mark.circle.red="'+0'">1</span> | <span v-mark.circle.red="'+0'">102</span> |
+| <span v-mark.box.green="'+0'">2</span> | <span v-mark.box.green="'+0'">101</span> |
 
 ::right::
 
@@ -1180,17 +1199,10 @@ class GroupEntity(
 ```
 ````
 
-user_group
-
-| user_id | group_id |
-| -- | -- |
-| <span v-mark.circle.red="false">1</span> | <span v-mark.circle.red="false">101</span> |
-| <span v-mark.circle.red="false">1</span> | <span v-mark.circle.red="false">102</span> |
-| <span v-mark.box.green="false">2</span> | <span v-mark.box.green="false">101</span> |
-| <span v-mark.circle.blue="false">3</span> | <span v-mark.circle.blue="false">103</span> |
-
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+p:has(+ table) { margin-bottom: 0.5rem; }
+table { font-size: 85%; }
 </style>
 
 <!--
@@ -1204,94 +1216,344 @@ Comme pour les autres, seul le propriétaire est enregistré : ajouter un user �
 -->
 
 ---
-layout: full
+layout: TwoColumnsTitle
 class: text-left
+transition: fade
 ---
 
-## Cascades : enregistrer et supprimer
+::title::
 
-````md magic-move
+## Cascades : PERSIST
+
+::left::
+
+````md magic-move {at: '4'}
 ```kotlin
-@OneToMany
-@JoinColumn(name = "user_id")
-val contacts: MutableList<ContactEntity> = mutableListOf()
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
 
-val user = UserEntity(null, "Discord")
-user.contacts.add(ContactEntity(null, "0601020304"))
-userRepository.save(user) // échoue : le contact n'est pas encore enregistré
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
 ```
 ```kotlin
-@OneToMany
-@JoinColumn(name = "user_id")
-val contacts: MutableList<ContactEntity> = mutableListOf()
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
 
-val contact = contactRepository.save(ContactEntity(null, "0601020304"))
-val user = UserEntity(null, "Discord")
-user.contacts.add(contact)
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne(cascade = [CascadeType.PERSIST])
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+````
+
+::right::
+
+<div v-click.at='1'>
+
+````md magic-move {at: '2'}
+```kotlin
+val contact = ContactEntity(null, "0601020304")
+```
+```kotlin
+val contact = ContactEntity(null, "0601020304")
+val user = UserEntity(null, "Discord", contact)
+```
+```kotlin
+val contact = ContactEntity(null, "0601020304")
+val user = UserEntity(null, "Discord", contact)
+userRepository.save(user) // ⚠️
+```
+```kotlin
+val contact = ContactEntity(null, "0601020304")
+val contactSaved = contactRepository.save(contact)
+val user = UserEntity(null, "Discord", contactSaved)
 userRepository.save(user)
 ```
 ```kotlin
-@OneToMany(cascade = [CascadeType.PERSIST])
-@JoinColumn(name = "user_id")
-val contacts: MutableList<ContactEntity> = mutableListOf()
-
-val user = UserEntity(null, "Discord")
-user.contacts.add(ContactEntity(null, "0601020304"))
-userRepository.save(user) // persist du user, puis de ses contacts
-```
-```kotlin
-@OneToMany(cascade = [CascadeType.PERSIST])
-@JoinColumn(name = "user_id")
-val contacts: MutableList<ContactEntity> = mutableListOf()
-
-val user = userRepository.save(UserEntity(null, "Discord"))
-user.contacts.add(ContactEntity(null, "0601020304"))
-userRepository.save(user) // id renseigné : merge, le contact est enregistré vide
-```
-```kotlin
-@OneToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
-@JoinColumn(name = "user_id")
-val contacts: MutableList<ContactEntity> = mutableListOf()
-
-val user = userRepository.save(UserEntity(null, "Discord"))
-user.contacts.add(ContactEntity(null, "0601020304"))
-userRepository.save(user) // merge du user, puis de ses contacts
-```
-```kotlin
-@OneToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
-@JoinColumn(name = "user_id")
-val contacts: MutableList<ContactEntity> = mutableListOf()
-
-userRepository.delete(user) // le user est supprimé, ses contacts restent avec user_id à null
-```
-```kotlin
-@OneToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE])
-@JoinColumn(name = "user_id")
-val contacts: MutableList<ContactEntity> = mutableListOf()
-
-userRepository.delete(user) // le user et ses contacts sont supprimés
+val contact = ContactEntity(null, "0601020304")
+val user = UserEntity(null, "Discord", contact)
+userRepository.save(user) // persist du user, puis de son contact
 ```
 ````
+
+</div>
 
 <!--
 Le problème : le contact est neuf, et rien ne dit à Hibernate de l'enregistrer avec le user. Il refuse d'enregistrer un user qui pointe vers un contact pas encore enregistré
 
 Sans cascade, il faut deux save : le contact d'abord, puis le user
 
-PERSIST : save() d'un user neuf (id null) fait un persist, qui se propage aux contacts. Un seul save suffit
+PERSIST : save() d'un user neuf (id null) fait un persist, qui se propage au contact. Un seul save suffit
+-->
 
-User existant : save() avec un id renseigné fait un merge. PERSIST ne se propage pas au merge : Hibernate insère un contact vide, sans numéro, et sans erreur
+---
+layout: TwoColumnsTitle
+class: text-left
+transition: fade
+---
+
+::title::
+
+## Cascades : MERGE
+
+::left::
+
+````md magic-move
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne(cascade = [CascadeType.PERSIST])
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+````
+
+::right::
+
+````md magic-move
+```kotlin
+val user = userRepository.findById(1L).get()
+val contact = ContactEntity(null, "0602030405")
+val newUser = UserEntity(user.id, user.name, contact)
+userRepository.save(newUser) // contact vide inséré
+```
+```kotlin
+val user = userRepository.findById(1L).get()
+val contact = ContactEntity(null, "0602030405")
+val newUser = UserEntity(user.id, user.name, contact)
+userRepository.save(newUser) // merge du user, puis de son contact
+```
+````
+
+<!--
+User existant : save() avec un id renseigné fait un merge. PERSIST ne se propage pas au merge : le contact est inséré vide, sans numéro
 
 MERGE : le merge se propage, le contact est enregistré avec son numéro
 
-delete() sans REMOVE : le user est supprimé, ses contacts restent en base avec user_id à null
+L'ancien contact reste en base, sans lien : c'est le rôle de orphanRemoval, vu plus loin
+-->
 
-REMOVE : la suppression se propage, les contacts partent avec le user
+---
+layout: TwoColumnsTitle
+class: text-left
+transition: fade
+---
+
+::title::
+
+## Cascades : REMOVE
+
+::left::
+
+````md magic-move
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE])
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+````
+
+::right::
+
+````md magic-move {at: '1'}
+```kotlin
+val user = userRepository.findById(1L).get()
+userRepository.delete(user) // user supprimé, contact reste en base
+```
+```kotlin
+val user = userRepository.findById(1L).get()
+userRepository.delete(user) // user et contact supprimés
+```
+````
+
+<!--
+delete() sans REMOVE : le user est supprimé, le contact reste en base, sans lien
+
+REMOVE : la suppression se propage, le contact part avec le user
+-->
+
+---
+layout: TwoColumnsTitle
+class: text-left
+transition: fade
+---
+
+::title::
+
+## Cascades : ALL
+
+::left::
+
+````md magic-move
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE])
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne(cascade = [CascadeType.ALL])
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+````
+
+::right::
+
+```kotlin
+val user = userRepository.findById(1L).get()
+userRepository.delete(user) // user et contact supprimés
+```
+
+<!--
+ALL regroupe PERSIST, MERGE et REMOVE : seule l'annotation change, le code de droite reste le même
 -->
 
 ---
 layout: full
 class: text-left
+transition: fade
 ---
 
 ## Cascades
@@ -1306,18 +1568,6 @@ La cascade propage une opération sur une entité à ses enfants : enregistrer o
 | `MERGE` | `save()` d'une entité existante (id renseigné) |
 | `REMOVE` | `delete()` |
 | `ALL` | tous les types |
-
-<br/>
-
-`REFRESH` et `DETACH` existent, inclus dans `ALL`.
-
-<br/>
-
-<div v-click>
-
-`ALL` inclut `REMOVE` : à garder pour les enfants qui appartiennent au parent.
-
-</div>
 
 <style>
 :not(pre) > code {
@@ -1347,35 +1597,36 @@ routeAlias: orphan-removal
 
 ::left::
 
+````md magic-move
+```kotlin
+@OneToMany(cascade = [CascadeType.ALL])
+@JoinColumn(name = "user_id")
+val contacts: MutableList<ContactEntity> = mutableListOf()
+```
 ```kotlin
 @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
 @JoinColumn(name = "user_id")
 val contacts: MutableList<ContactEntity> = mutableListOf()
 ```
-
-```kotlin
-user.contacts.removeIf { it.phoneNumber == "0601020304" }
-userRepository.save(user)
-```
-
-Retirer un contact de la liste le supprime de la base.
+````
 
 ::right::
 
-<div v-click class="db-tables">
-
-| Sur `contacts` | retirer de la liste puis `save()` | `delete()` du user |
-| --- | --- | --- |
-| rien | gardé, `user_id` à null | gardés, `user_id` à null |
-| `cascade = [ALL]` | gardé, `user_id` à null | supprimés |
-| `ALL` + `orphanRemoval` | supprimé | supprimés |
-
-</div>
+````md magic-move
+```kotlin
+user.contacts.removeIf { it.phoneNumber == "0601020304" }
+userRepository.save(user) // le contact est gardé, user_id à null
+```
+```kotlin
+user.contacts.removeIf { it.phoneNumber == "0601020304" }
+userRepository.save(user) // le contact est supprimé
+```
+````
 
 <!--
-orphanRemoval : un contact retiré de la liste n'appartient plus à personne, il est supprimé de la base
+Sans orphanRemoval, un contact retiré de la liste reste en base, avec user_id à null, même avec ALL : REMOVE ne réagit qu'à la suppression du user
 
-ALL, donc REMOVE, ne réagit qu'à la suppression du user : un contact retiré de la liste reste en base, avec user_id à null
+orphanRemoval : un contact retiré de la liste n'appartient plus à personne, il est supprimé de la base
 
 Sans cascade, supprimer le user garde ses contacts avec user_id à null. En bidirectionnel avec mappedBy, la même suppression échoue sur la clé étrangère : c'est contact qui est propriétaire, le user ne détache pas ses contacts
 -->

@@ -119,7 +119,7 @@ fun update() {
 
 <div v-click.at="1">
 
-Le transactionalManager est un bean créé par la dépendance Spring Data JPA
+Le transactionManager est un bean créé par la dépendance Spring Data JPA
 
 </div>
 
@@ -143,190 +143,136 @@ pseudo code équivalent
 
 ```kotlin
 fun transactionalUpdate() {
-  val rollback = false
-  val transactionId = startDbTransaction()
+  val transaction = transactionManager.getTransaction()
   try {
       update()
+      transactionManager.commit(transaction)
   } catch (e: RuntimeException) {
-      rollback = true
+      transactionManager.rollback(transaction)
   }
-  
-  if (rollback)
-      rollback(transactionId)
-  else
-      commit(transactionId)
 }
 ```
 
 </div>
 
 ---
-layout: full
+layout: TwoColumnsTitle
 class: text-left
 ---
 
-## personnalisation de @Transactional
+::title::
+
+## @Modifying
+
+::left::
+
+Sans `@Modifying`
+
+```kotlin
+interface AccountRepository : JpaRepository<Account, Long> {
+  @Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
+  fun addBalance(@Param("id") id: Long, @Param("amount") amount: Long): Int
+}
+```
 
 <div v-click>
 
-**transactionManager**: Le nom du bean de transactionManager
-
-Requis quand il y en a au moins deux (ex: Kafka + Datasource)
+Spring exécute la requête comme un `SELECT` : `InvalidDataAccessApiUsageException`
 
 </div>
 
-<div v-click>
+::right::
 
-**rollbackFor** et **noRollbackFor**:
-Spécifie les exceptions qui ne doivent ou non entraîner de rollback.
+Avec `@Modifying`
 
-</div>
-
-<div v-click>
-
-**timeout** : Définit un délai d'attente pour la transaction.
-Le rollback est effectué si la transaction a dépassé ce délai,
-mais ne stoppe pas l'exécution en cours.
-
-</div>
+```kotlin
+interface AccountRepository : JpaRepository<Account, Long> {
+  @Modifying
+  @Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
+  fun addBalance(@Param("id") id: Long, @Param("amount") amount: Long): Int
+}
+```
 
 <div v-click>
 
-**propagation** : Définit le comportement de la transaction vis à vis d'un appel à une autre méthode annotée
-
-- REQUIRED (par défaut) : Utilise la transaction existante ou en crée une nouvelle si aucune n'existe
-- NESTED : Crée une sous-transaction (savepoint)
-
-</div>
-
-<div v-click>
-
-**isolation** : Isolation de la transaction des autres transactions (pas des sous transactions)
-
-- DEFAULT: Utilise le niveau d'isolation par défaut de la base de données
-- READ_UNCOMMITTED: Permet de lire les données non validées (dirty read)
-- READ_COMMITTED: Permet de lire uniquement les données validées
+La requête est exécutée comme un `UPDATE` et renvoie le nombre de lignes modifiées
 
 </div>
 
 ---
-layout: full
+layout: TwoColumnsTitle
 class: text-left
 ---
 
-Exemple de personnalisation :
+::title::
 
-```java
-@Transactional(transactionManager = "transactionManager",
-               timeout = 30,
-               propagation = Propagation.REQUIRED,
-               isolation = Isolation.DEFAULT)
-fun updateData() {
-    // Logic to update data
+## @Modifying : transaction
+
+::left::
+
+Sans `@Transactional`
+
+```kotlin
+fun credit() {
+  accounts.addBalance(1, 10)
 }
 ```
 
+<div v-click>
+
+`InvalidDataAccessApiUsageException` : pas de transaction active
+
+</div>
+
+::right::
+
+Avec `@Transactional`
+
+```kotlin
+@Transactional
+fun credit() {
+  accounts.addBalance(1, 10)
+}
+```
+
+<div v-click>
+
+La requête est exécutée dans la transaction
+
+</div>
+
 ---
-layout: full
+layout: TwoColumnsTitle
 class: text-left
 ---
 
-## Transaction chain
+::title::
 
-````md magic-move
+## @Modifying : persistence context
+
+::left::
+
+Sans `clearAutomatically`
+
 ```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
+val account = accounts.findById(1).get() // balance = 100
+accounts.addBalance(1, 10)               // UPDATE en base : 110
+account.balance                          // 100 : entité périmée
 ```
+
+::right::
+
+Avec `clearAutomatically = true`
+
 ```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
-
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-}
+val account = accounts.findById(1).get() // balance = 100
+accounts.addBalanceAndClear(1, 10)       // UPDATE en base : 110, contexte vidé
+accounts.findById(1).get().balance       // 110 : rechargé depuis la base
 ```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
 
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-  }
-}
-```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
+<div v-click>
 
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-    db.save()
-    kafka.publish()
-    doSomething()
-  }
-}
-```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO() // <-- kafkaTransaction dans une dbTransaction
-  }
-}
-
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-    db.save()
-    kafka.publish()
-    doSomething()
-  }
-}
-```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO() // <-- kafkaTransaction dans une dbTransaction
-  }
-}
-
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-    db.save()
-    kafka.publish()
-    doSomething() // <-- une erreur ici ne rollback pas kafka, c'est trop tard
-  }
-}
-```
-````
-
-<div v-click.at="5">
-
-On peut encapsuler les transactions
-
-Une erreur dans une sous-transaction rollback la parent.
-
-Une erreur dans la parent ne rollback pas une sous transaction
+Le persistence context est vidé après la requête : les entités sont relues depuis la base
 
 </div>
 

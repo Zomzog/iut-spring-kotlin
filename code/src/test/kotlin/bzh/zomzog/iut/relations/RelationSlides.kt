@@ -694,3 +694,113 @@ object UniAllOrphan {
 
     val entities = arrayOf(UserEntity::class, ContactEntity::class)
 }
+
+/*
+ * Partie Cascades de c3/jpa2.md : One-to-One unidirectionnel, contact immuable (val), clé étrangère contact_id sur users.
+ * Une variante par cascade des slides PERSIST, MERGE et DELETE.
+ */
+
+/** One-to-One sans cascade. */
+object OneToOneCascadeNone {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToOne
+        @JoinColumn(name = "contact_id")
+        val contact: ContactEntity,
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+    interface ContactRepository : JpaRepository<ContactEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** One-to-One avec PERSIST seul. */
+object OneToOneCascadePersist {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToOne(cascade = [CascadeType.PERSIST])
+        @JoinColumn(name = "contact_id")
+        val contact: ContactEntity,
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** One-to-One avec PERSIST et MERGE. */
+object OneToOneCascadePersistMerge {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
+        @JoinColumn(name = "contact_id")
+        val contact: ContactEntity,
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
+
+/** One-to-One avec PERSIST, MERGE et REMOVE. */
+object OneToOneCascadePersistMergeRemove {
+    @Entity
+    @Table(name = "users")
+    class UserEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val name: String,
+        @OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE])
+        @JoinColumn(name = "contact_id")
+        val contact: ContactEntity,
+    )
+
+    @Entity
+    @Table(name = "contact")
+    class ContactEntity(
+        @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+        val id: Long?,
+        val phoneNumber: String,
+    )
+
+    interface UserRepository : JpaRepository<UserEntity, Long>
+
+    val entities = arrayOf(UserEntity::class, ContactEntity::class)
+}
