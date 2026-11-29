@@ -153,11 +153,11 @@ users
 
 contact
 
-| id | phone_number |
-| -- | -- |
-| <span v-mark.circle.red="5">101</span> | 0601020304 |
-| <span v-mark.box.green="6">102</span> | 0602030405 |
-| <span v-mark.circle.blue="7">103</span> | 0603040506 |
+| id | phone_number | <span class="invisible"><b>user_id</b> 🤢</span> |
+| -- | -- | -- |
+| <span v-mark.circle.red="5">101</span> | 0601020304 | <span class="invisible">1</span> |
+| <span v-mark.box.green="6">102</span> | 0602030405 | <span class="invisible">2</span> |
+| <span v-mark.circle.blue="7">103</span> | 0603040506 | <span class="invisible">3</span> |
 
 </div>
 
@@ -367,24 +367,11 @@ users
 
 contact
 
-<div v-if="$clicks !== 1">
-
-| id | phone_number |
-| -- | -- |
-| <span v-mark.circle.red="false">101</span> | 0601020304 |
-| <span v-mark.box.green="false">102</span> | 0602030405 |
-| <span v-mark.circle.blue="false">103</span> | 0603040506 |
-
-</div>
-<div v-if="$clicks === 1">
-
-| id | phone_number | <b>user_id</b> 🤢 |
+| id | phone_number | <span v-click="[2, 3]"><b>user_id</b> 🤢</span> |
 | -- | -- | -- |
-| <span v-mark.circle.red="false">101</span> | 0601020304 | 1 |
-| <span v-mark.box.green="false">102</span> | 0602030405 | 2 |
-| <span v-mark.circle.blue="false">103</span> | 0603040506 | 3 |
-
-</div>
+| <span v-mark.circle.red="false">101</span> | 0601020304 | <span v-click="[2, 3]">1</span> |
+| <span v-mark.box.green="false">102</span> | 0602030405 | <span v-click="[2, 3]">2</span> |
+| <span v-mark.circle.blue="false">103</span> | 0603040506 | <span v-click="[2, 3]">3</span> |
 
 ::right::
 
@@ -407,6 +394,29 @@ class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    var user: UserEntity? = null,
 )
 ```
 ```kotlin
