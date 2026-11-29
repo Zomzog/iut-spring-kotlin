@@ -777,6 +777,8 @@ Comme pour le OneToOne, seul le propriétaire est enregistré : ajouter un conta
 layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
+transition: fade
+routeAlias: many-to-one
 ---
 
 ::title::
@@ -785,47 +787,81 @@ glowSeed: 1144
 
 ::left::
 
-contact
-
-| id | phone_number | user_id |
-| -- | -- | -- |
-| 1 | 0601020304 | <span v-mark.circle.red="1">1</span> |
-| 2 | 0602030405 | <span v-mark.circle.red="1">1</span> |
-| 3 | 0603040506 | <span v-mark.circle.blue="2">3</span> |
-
 users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="1">1</span> | Discord      |
+| <span v-mark.circle.red="false">1</span> | Discord      |
 | 2   | Rainbow Dash |
-| <span v-mark.circle.blue="2">3</span> | Pinkie Pie   |
+| <span v-mark.circle.blue="false">3</span> | Pinkie Pie   |
+
+contact
+
+| id | phone_number | <b>user_id</b> |
+| -- | -- | -- |
+| 101 | 0601020304 | <span v-mark.circle.red="false">1</span> |
+| 102 | 0602030405 | <span v-mark.circle.red="false">1</span> |
+| 103 | 0603040506 | <span v-mark.circle.blue="false">3</span> |
 
 ::right::
 
-<div v-click.at="3">
-
+````md magic-move
 ```kotlin
-class Contact(
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
-    val phoneNumber: String,
-    val user: User,
+    val name: String,
+    @OneToMany(mappedBy = "user")
+    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
-class User(
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    val user: UserEntity,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
 )
-```
 
-</div>
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    val user: UserEntity,
+)
+```
+````
 
 <style>
 td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 </style>
 
 <!--
-Les mêmes tables que le One-To-Many : seul le sens de navigation change, du contact vers son user
+On repart du bi-directionnel, et on enlève la liste côté user
+
+Il reste un ManyToOne unidirectionnel : le contact connaît son user, le user ne connaît plus ses contacts
+
+Les tables ne bougent pas : la clé user_id était déjà portée par contact
+
+C'est le mapping le plus simple : un seul côté, celui qui porte la clé. Pour retrouver les contacts d'un user, une requête suffit : contactRepository.findByUser(user)
 -->
 
 ---
@@ -844,48 +880,200 @@ users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="2">1</span> | Discord      |
-| <span v-mark.box.green="3">2</span> | Rainbow Dash |
-| <span v-mark.circle.blue="4">3</span> | Pinkie Pie   |
+| <span v-mark.circle.red="6">1</span> | Discord      |
+| <span v-mark.box.green="7">2</span> | Rainbow Dash |
+| <span v-mark.circle.blue="8">3</span> | Pinkie Pie   |
+
+<div v-click="2">
 
 groups
 
 | id | name |
 | -- | -- |
-| <span v-mark.circle.red="2"><span v-mark.box.green="{ at: 3, padding: 8 }">1</span></span> | Admin |
-| <span v-mark.circle.red="2">2</span> | Dev |
-| <span v-mark.circle.blue="4">3</span> | Support |
+| <span v-mark.circle.red="6"><span v-mark.box.green="{ at: 7, padding: 8 }">101</span></span> | Admin |
+| <span v-mark.circle.red="6">102</span> | Dev |
+| <span v-mark.circle.blue="8">103</span> | Support |
+
+</div>
 
 ::right::
 
-<div v-click.at="1">
+<div v-click="1">
+
+````md magic-move {at:3}
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @ManyToMany
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @ManyToMany
+    @JoinTable(
+        name = "user_group",
+        joinColumns = [JoinColumn(name = "user_id")],
+        inverseJoinColumns = [JoinColumn(name = "group_id")],
+    )
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+````
+
+</div>
+
+<div v-click="5">
 
 user_group
 
 | user_id | group_id |
 | -- | -- |
-| <span v-mark.circle.red="2">1</span> | <span v-mark.circle.red="2">1</span> |
-| <span v-mark.circle.red="2">1</span> | <span v-mark.circle.red="2">2</span> |
-| <span v-mark.box.green="3">2</span> | <span v-mark.box.green="3">1</span> |
-| <span v-mark.circle.blue="4">3</span> | <span v-mark.circle.blue="4">3</span> |
-
-</div>
-
-<div v-click.at="5">
-
-```kotlin
-class User(
-    val id: Long?,
-    val name: String,
-    val groups: List<Group>,
-)
-
-class Group(
-    val id: Long?,
-    val name: String,
-    val users: List<User>,
-)
-```
+| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">101</span> |
+| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">102</span> |
+| <span v-mark.box.green="7">2</span> | <span v-mark.box.green="7">101</span> |
+| <span v-mark.circle.blue="8">3</span> | <span v-mark.circle.blue="8">103</span> |
 
 </div>
 
@@ -894,7 +1082,125 @@ td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 </style>
 
 <!--
-Un user est dans plusieurs groupes, un groupe contient plusieurs users : il faut une table de jointure
+Étapes 1 et 2 : deux entités, deux tables, chacune avec son id
+
+Étape 3 : on modélise l'objet naturellement, un user contient la liste de ses groupes. MutableList : on doit pouvoir ajouter ou retirer un groupe
+
+Étape 4 : ni users ni groups ne peut porter la clé, il y a « plusieurs » des deux côtés. Il faut une troisième table, la table de jointure user_group, avec une ligne par couple user / groupe
+
+Étapes 5 à 7 : le user 1 est dans Admin et Dev, le user 2 dans Admin, le user 3 dans Support
+
+@ManyToMany : la relation est de plusieurs vers plusieurs, un user est dans plusieurs groupes et un groupe contient plusieurs users. Sans lui, Hibernate ne reconnaît pas la liste comme une relation vers une autre entité
+
+@JoinTable : décrit la table de jointure. joinColumns est la colonne vers l'entité qui porte l'annotation (user_id), inverseJoinColumns celle vers l'autre entité (group_id). Sans lui, Hibernate crée quand même une table de jointure, avec un nom par défaut
+-->
+
+---
+layout: TwoColumnsTitle
+class: text-left
+glowSeed: 1144
+transition: fade
+routeAlias: many-to-many-bi
+---
+
+::title::
+
+## Jointures - @ManyToMany bi-directionnel
+
+::left::
+
+users
+
+| id  | name         |
+| --- | ------------ |
+| <span v-mark.circle.red="false">1</span> | Discord      |
+| <span v-mark.box.green="false">2</span> | Rainbow Dash |
+| <span v-mark.circle.blue="false">3</span> | Pinkie Pie   |
+
+groups
+
+| id | name |
+| -- | -- |
+| <span v-mark.circle.red="false"><span v-mark.box.green="{ at: false, padding: 8 }">101</span></span> | Admin |
+| <span v-mark.circle.red="false">102</span> | Dev |
+| <span v-mark.circle.blue="false">103</span> | Support |
+
+::right::
+
+````md magic-move
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @ManyToMany
+    @JoinTable(
+        name = "user_group",
+        joinColumns = [JoinColumn(name = "user_id")],
+        inverseJoinColumns = [JoinColumn(name = "group_id")],
+    )
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @ManyToMany
+    @JoinTable(
+        name = "user_group",
+        joinColumns = [JoinColumn(name = "user_id")],
+        inverseJoinColumns = [JoinColumn(name = "group_id")],
+    )
+    val groups: MutableList<GroupEntity> = mutableListOf(),
+)
+
+@Entity
+@Table(name = "groups")
+class GroupEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @ManyToMany(mappedBy = "groups")
+    val users: MutableList<UserEntity> = mutableListOf(),
+)
+```
+````
+
+user_group
+
+| user_id | group_id |
+| -- | -- |
+| <span v-mark.circle.red="false">1</span> | <span v-mark.circle.red="false">101</span> |
+| <span v-mark.circle.red="false">1</span> | <span v-mark.circle.red="false">102</span> |
+| <span v-mark.box.green="false">2</span> | <span v-mark.box.green="false">101</span> |
+| <span v-mark.circle.blue="false">3</span> | <span v-mark.circle.blue="false">103</span> |
+
+<style>
+td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+</style>
+
+<!--
+On repart de la fin du slide précédent : mêmes tables, même code
+
+Le côté qui porte le @JoinTable, UserEntity, est le propriétaire. GroupEntity passe en mappedBy : il relit la table de jointure décrite par le champ groups de UserEntity
+
+Les tables ne bougent pas : c'est la même table user_group
+
+Comme pour les autres, seul le propriétaire est enregistré : ajouter un user à group.users sans l'ajouter à user.groups n'écrit pas la relation en base
 -->
 
 ---
@@ -919,124 +1225,7 @@ name : nom de la colonne de clé étrangère
 referencedColumnName : la colonne de l'autre entité utilisée pour la jointure, son id par défaut
 
 <!--
-Résumé de ce qu'on vient de voir avec le OneToOne et le OneToMany
--->
-
----
-layout: TwoColumnsTitle
-class: text-left
----
-
-::title::
-
-## Many-To-Many
-
-::left::
-
-````md magic-move
-```kotlin
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    val groups: MutableList<GroupEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "groups")
-class GroupEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val users: MutableList<UserEntity> = mutableListOf(),
-)
-```
-```kotlin {7-13}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @ManyToMany(cascade = [CascadeType.PERSIST])
-    @JoinTable(
-        name = "user_group",
-        joinColumns = [JoinColumn(name = "user_id")],
-        inverseJoinColumns = [JoinColumn(name = "group_id")],
-    )
-    val groups: MutableList<GroupEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "groups")
-class GroupEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val users: MutableList<UserEntity> = mutableListOf(),
-)
-```
-```kotlin {21-22|all}
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @ManyToMany(cascade = [CascadeType.PERSIST])
-    @JoinTable(
-        name = "user_group",
-        joinColumns = [JoinColumn(name = "user_id")],
-        inverseJoinColumns = [JoinColumn(name = "group_id")],
-    )
-    val groups: MutableList<GroupEntity> = mutableListOf(),
-)
-
-@Entity
-@Table(name = "groups")
-class GroupEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    @ManyToMany(mappedBy = "groups")
-    val users: MutableList<UserEntity> = mutableListOf(),
-)
-```
-````
-
-::right::
-
-<div v-click class="db-tables">
-
-users
-
-| id | name |
-| --- | --- |
-| 1 | Discord |
-| 2 | Rainbow Dash |
-| 3 | Pinkie Pie |
-
-user_group
-
-| **user_id** | **group_id** |
-| --- | --- |
-| 1 | 1 |
-| 2 | 1 |
-| 3 | 1 |
-| 3 | 2 |
-
-groups
-
-| id |
-| --- |
-| 1 |
-| 2 |
-
-</div>
-
-<!--
-ManyToMany, il faut une table de jointure
-
-Trois tables : user_id et group_id se répètent tous les deux dans user_group
+Résumé de ce qu'on vient de voir avec le OneToOne, le OneToMany, le ManyToOne et le ManyToMany
 -->
 
 ---
