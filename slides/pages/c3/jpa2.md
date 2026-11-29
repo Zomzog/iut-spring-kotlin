@@ -347,6 +347,137 @@ td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
 layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
+transition: fade
+routeAlias: one-to-one-bi
+---
+
+::title::
+
+## Jointures - @OneToOne bi-directionnel
+
+::left::
+
+users
+
+| id  | name         | <b>contact_id</b> |
+| -- | -- | -- |
+| 1 | Discord      | <span v-mark.circle.red="false">101</span> |
+| 2 | Rainbow Dash | <span v-mark.box.green="false">102</span> |
+| 3 | Pinkie Pie   | <span v-mark.circle.blue="false">103</span> |
+
+contact
+
+<div v-if="$clicks !== 1">
+
+| id | phone_number |
+| -- | -- |
+| <span v-mark.circle.red="false">101</span> | 0601020304 |
+| <span v-mark.box.green="false">102</span> | 0602030405 |
+| <span v-mark.circle.blue="false">103</span> | 0603040506 |
+
+</div>
+<div v-if="$clicks === 1">
+
+| id | phone_number | <b>user_id</b> 🤢 |
+| -- | -- | -- |
+| <span v-mark.circle.red="false">101</span> | 0601020304 | 1 |
+| <span v-mark.box.green="false">102</span> | 0602030405 | 2 |
+| <span v-mark.circle.blue="false">103</span> | 0603040506 | 3 |
+
+</div>
+
+::right::
+
+````md magic-move
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    var user: UserEntity? = null,
+)
+```
+```kotlin
+@Entity
+@Table(name = "users")
+class UserEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val name: String,
+    @OneToOne
+    @JoinColumn(name = "contact_id")
+    val contact: ContactEntity,
+)
+
+@Entity
+@Table(name = "contact")
+class ContactEntity(
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long?,
+    val phoneNumber: String,
+    @OneToOne(mappedBy = "contact")
+    var user: UserEntity? = null,
+)
+```
+````
+
+<style>
+td, th { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+</style>
+
+<!--
+On repart de la fin du slide précédent : mêmes tables, même code
+
+Réflexe naïf : un @JoinColumn de l'autre côté aussi. Ce sont deux relations unidirectionnelles : deux clés étrangères, users.contact_id et contact.user_id. La même info est stockée deux fois, et rien n'empêche qu'elles se contredisent
+
+mappedBy : ContactEntity relit la clé de UserEntity (le champ contact) au lieu d'avoir la sienne. La colonne user_id disparaît, il ne reste qu'une clé
+
+Le côté propriétaire est users : c'est le seul qu'Hibernate enregistre. Affecter seulement contact.user ne change rien en base, il faut renseigner user.contact
+
+Le var et le nullable permettent de créer le contact avant de lui rattacher son user
+
+Alternative : rester en unidirectionnel et retrouver le user avec userRepository.findByContact(contact)
+-->
+
+---
+layout: TwoColumnsTitle
+class: text-left
+glowSeed: 1144
 ---
 
 ::title::
@@ -546,114 +677,6 @@ referencedColumnName : la colonne de l'autre entité utilisée pour la jointure,
 
 <!--
 Ces trois annotations reviennent dans tous les mappings qui suivent
--->
-
----
-layout: TwoColumnsTitle
-class: text-left
-routeAlias: one-to-one-bi
----
-
-::title::
-
-## One-To-One bi-directionnel
-
-::left::
-
-````md magic-move
-```kotlin
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToOne
-    @JoinColumn(name = "contact_id")
-    val contact: ContactEntity,
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val phoneNumber: String,
-)
-```
-```kotlin
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToOne
-    @JoinColumn(name = "contact_id")
-    val contact: ContactEntity,
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val phoneNumber: String,
-    var user: UserEntity? = null,
-)
-```
-```kotlin
-@Entity
-@Table(name = "users")
-class UserEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val name: String,
-    @OneToOne
-    @JoinColumn(name = "contact_id")
-    val contact: ContactEntity,
-)
-
-@Entity
-@Table(name = "contact")
-class ContactEntity(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    val phoneNumber: String,
-    @OneToOne(mappedBy = "contact")
-    var user: UserEntity? = null,
-)
-```
-````
-
-::right::
-
-<div v-click class="db-tables">
-
-users
-
-| id | name | **contact_id** |
-| --- | --- | --- |
-| 1 | Discord | 101 |
-| 2 | Rainbow Dash | 102 |
-| 3 | Pinkie Pie | 103 |
-
-contact
-
-| id | phone_number |
-| --- | --- |
-| 101 | 0601020304 |
-| 102 | 0602030405 |
-| 103 | 0603040506 |
-
-</div>
-
-<!--
-Le côté propriétaire est users : il porte contact_id, comme dans le unidirectionnel
-
-Le côté inverse est ContactEntity : mappedBy désigne le champ de UserEntity qui porte la clé, et n'ajoute aucune colonne
-
-Le var et le nullable permettent de créer le contact avant de lui rattacher son user
 -->
 
 ---
