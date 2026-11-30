@@ -12,21 +12,24 @@ jobs:
         with:
           submodules: true
 
-      - uses: actions/setup-node@v6
+      - uses: pnpm/action-setup@v6
         with:
-          node-version: "lts/*"
+          package_json_file: slides/package.json
 
-      - name: Setup @antfu/ni
-        run: npm i -g @antfu/ni
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: slides/.nvmrc
+          cache: pnpm
+          cache-dependency-path: slides/pnpm-lock.yaml
 
       - name: Install dependencies
         working-directory: ./slides
-        run: nci
+        run: pnpm install --frozen-lockfile
 
       - name: Setup playwright
         working-directory: ./slides
-        run: npx playwright install chromium
+        run: pnpm exec playwright install chromium
 
       - name: Build
         working-directory: ./slides
-        run: BASE=/${{github.event.repository.name}}/ nr build
+        run: BASE=/${{github.event.repository.name}}/ pnpm build

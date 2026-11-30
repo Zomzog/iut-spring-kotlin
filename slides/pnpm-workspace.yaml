@@ -1,4 +1,4 @@
 allowBuilds:
   esbuild: true
   playwright-chromium: true
-minimumReleaseAge: 1440
+minimumReleaseAge: 10080
