@@ -160,40 +160,6 @@ layout: full
 class: text-left
 ---
 
-## Écrire en base
-
-Toute modification de la base doit être dans une transaction.
-
-`accounts` est le `AccountRepository` injecté dans le service.
-
-Exception : `save()` ouvre sa propre transaction, car `SimpleJpaRepository` est annoté `@Transactional`.
-
-**Sans** `@Transactional`
-
-```kotlin
-fun credit() = accounts.addBalance(1, 10)
-```
-
-`InvalidDataAccessApiUsageException` : pas de transaction active
-
-<div v-click>
-
-**Avec** `@Transactional`
-
-```kotlin
-@Transactional
-fun credit() = accounts.addBalance(1, 10)
-```
-
-L'écriture est exécutée dans la transaction
-
-</div>
-
----
-layout: full
-class: text-left
----
-
 ## @Modifying
 
 **Sans** `@Modifying`
@@ -228,27 +194,33 @@ layout: full
 class: text-left
 ---
 
-## @Modifying : persistence context
+## Écrire en base
 
-**Sans** `clearAutomatically`
+Toute modification de la base doit être dans une transaction.
+
+**Sans** `@Transactional`
 
 ```kotlin
-val account = accounts.findById(1).get() // 100
-accounts.addBalance(1, 10)               // UPDATE : 110
-account.balance                          // 100 : entité périmée
+fun credit() = accountRepository.addBalance(1, 10)
 ```
+
+`InvalidDataAccessApiUsageException` : pas de transaction active
 
 <div v-click>
 
-**Avec** `clearAutomatically = true`
+**Avec** `@Transactional`
 
 ```kotlin
-val account = accounts.findById(1).get() // 100
-accounts.addBalanceAndClear(1, 10)       // UPDATE : 110, contexte vidé
-accounts.findById(1).get().balance       // 110 : relu en base
+@Transactional
+fun credit() = accountRepository.addBalance(1, 10)
 ```
 
-Le persistence context est vidé après la requête : les entités sont relues depuis la base
+L'écriture est exécutée dans la transaction
+
+</div>
+<div v-click>
+
+Exception : `save()` ouvre sa propre transaction, car `SimpleJpaRepository` est annoté `@Transactional`.
 
 </div>
 
@@ -303,6 +275,14 @@ class: text-left
 ## Hibernate & Transaction
 
 ```kotlin
+data class User (
+  @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+  var wishes: MutableList<Product> = mutableListOf(),
+)
+```
+
+````md magic-move
+```kotlin
 class MyRepo(jpa: UserJpa) {
   @Transactional
   fun findUser() = jpa.findOne()
@@ -315,19 +295,6 @@ class MyService(myRepo: MyRepo) {
   }
 }
 ```
-
-  Failure: failed to lazily initialize a collection of role: Users.wishes: could not initialize proxy - no Session
-
-Il y a une exception car la transaction est finie,
-donc hibernate ne peut plus relancer des requêtes pour récupérer les données.
-
----
-layout: full
-class: text-left
----
-
-## Hibernate & Transaction
-
 ```kotlin
 class MyRepo(jpa: UserJpa) {
   fun findUser() = jpa.findOne()
@@ -341,6 +308,16 @@ class MyService(myRepo: MyRepo) {
   }
 }
 ```
+````
+
+<div v-click.hide="1">
+
+  Failure: failed to lazily initialize a collection of role: Users.wishes: could not initialize proxy - no Session
+
+Il y a une exception car la transaction est finie,
+donc hibernate ne peut plus relancer des requêtes pour récupérer les données.
+
+</div>
 
 ---
 layout: full

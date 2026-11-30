@@ -581,20 +581,49 @@ class: text-left
 
 ## Test Jpa
 
-```kotlin{1|3-4|all}
+````md magic-move
+```kotlin
 @DataJpaTest
-class DemoRepositoryTest {
+class UserRepositoryTest {
+}
+```
+```kotlin
+@DataJpaTest
+class UserRepositoryTest {
     @Autowired
-    private lateinit var jpaRepository: DemoRepository
+    private lateinit var userRepository: UserRepository
+}
+```
+```kotlin
+@DataJpaTest
+class UserRepositoryTest {
+    @Autowired
+    private lateinit var userRepository: UserRepository
 
     @Test
-    fun `find one existing`() {
-       // GIVEN
-        jpaRepository.save(DemoEntity(randomUUID(), "name"))
-        // WHEN
-        val result = jpaRepository.findAllByName("name")
-        // THEN
-        assertThat(result).hasSize(1)
+    fun `find all returns the saved user`() {
+        // GIVEN
+        val alice = UserEntity(1L, "Alice")
+        userRepository.save(alice)
     }
 }
 ```
+```kotlin
+@DataJpaTest
+class UserRepositoryTest {
+    @Autowired
+    private lateinit var userRepository: UserRepository
+
+    @Test
+    fun `find all returns the saved user`() {
+        // GIVEN
+        val alice = UserEntity(1L, "Alice")
+        userRepository.save(alice)
+        // WHEN
+        val result = userRepository.findAll()
+        // THEN
+        assertThat(result).containsExactly(alice)
+    }
+}
+```
+````
