@@ -44,16 +44,16 @@ object RawCalls {
         .retrieve()
         .body<List<PonyDto>>()
 
-    fun create(baseUrl: String, pony: PonyDto): PonyDto? = RestClient.create()
-        .post()
-        .uri("$baseUrl/api/v1/ponies")
+    fun update(baseUrl: String, id: Long, pony: PonyDto): PonyDto? = RestClient.create()
+        .put()
+        .uri("$baseUrl/api/v1/ponies/{id}", id)
         .header("X-API-KEY", "s3cr3t")
         .body(pony)
         .retrieve()
         .body<PonyDto>()
 }
 
-/** Étape 3 : le client devient un bean, URL et header sont encore dans chaque appel. */
+/** Slide "bean", étape 1 : le client devient un bean, URL et header sont encore dans chaque appel. */
 object ClientAsBean {
     fun ponyClient(): RestClient = RestClient.create()
 
@@ -64,8 +64,8 @@ object ClientAsBean {
             .retrieve()
             .body<List<PonyDto>>()
 
-        fun create(pony: PonyDto): PonyDto? = client.post()
-            .uri("$baseUrl/api/v1/ponies")
+        fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
+            .uri("$baseUrl/api/v1/ponies/{id}", id)
             .header("X-API-KEY", "s3cr3t")
             .body(pony)
             .retrieve()
@@ -86,8 +86,8 @@ object BaseUrlInCommon {
             .retrieve()
             .body<List<PonyDto>>()
 
-        fun create(pony: PonyDto): PonyDto? = client.post()
-            .uri("/api/v1/ponies")
+        fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
+            .uri("/api/v1/ponies/{id}", id)
             .header("X-API-KEY", "s3cr3t")
             .body(pony)
             .retrieve()
@@ -113,8 +113,8 @@ object HeaderInCommon {
             .retrieve()
             .body<List<PonyDto>>()
 
-        fun create(pony: PonyDto): PonyDto? = client.post()
-            .uri("/api/v1/ponies")
+        fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
+            .uri("/api/v1/ponies/{id}", id)
             .body(pony)
             .retrieve()
             .body<PonyDto>()

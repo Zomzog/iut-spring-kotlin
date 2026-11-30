@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
@@ -45,6 +46,16 @@ class PonyServer {
     fun create(@RequestBody pony: PonyDto, @RequestHeader("X-API-KEY", required = false) apiKey: String?): ResponseEntity<PonyDto> {
         apiKeys += apiKey
         return ResponseEntity.created(URI("/api/v1/ponies/2")).body(pony.copy(id = 2))
+    }
+
+    @PutMapping("/api/v1/ponies/{id}")
+    fun update(
+        @PathVariable id: Long,
+        @RequestBody pony: PonyDto,
+        @RequestHeader("X-API-KEY", required = false) apiKey: String?,
+    ): PonyDto {
+        apiKeys += apiKey
+        return pony.copy(id = id)
     }
 
     @GetMapping("/api/v1/unavailable/ponies/{id}")
