@@ -71,7 +71,7 @@ class: text-left
 
 ## RestClient : création et appels
 
-<div :class="{ duplicated: [18, 20].includes($clicks) }">
+<div :class="{ duplicated: [20, 22].includes($clicks) }">
 
 ````md magic-move
 ```kotlin
@@ -86,39 +86,47 @@ RestClient.create()
   .get()
   .uri("http://localhost:8080/api/v1/ponies")
 ```
-```kotlin {3}
-RestClient.create()
-  .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-```
 ```kotlin {4}
 RestClient.create()
   .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
+  .uri("http://localhost:8080/api/v1/ponies")
+  .retrieve()
 ```
 ```kotlin {5}
 RestClient.create()
   .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
+  .uri("http://localhost:8080/api/v1/ponies")
   .retrieve()
-```
-```kotlin {6}
-RestClient.create()
-  .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
-  .retrieve()
-  .body<List<PonyDto>>()
+  .body()
 ```
 ```kotlin {1}
+val ponies = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies")
+  .retrieve()
+  .body()
+```
+```kotlin {1}
+val ponies: List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies")
+  .retrieve()
+  .body()
+```
+```kotlin {3}
+val ponies: List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .retrieve()
+  .body()
+```
+```kotlin {4}
 val ponies: List<PonyDto>? = RestClient.create()
   .get()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
   .header("X-API-KEY", "s3cr3t")
   .retrieve()
-  .body<List<PonyDto>>()
+  .body()
 ```
 ```kotlin {8}
 val ponies: List<PonyDto>? = RestClient.create()
@@ -126,7 +134,7 @@ val ponies: List<PonyDto>? = RestClient.create()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
   .header("X-API-KEY", "s3cr3t")
   .retrieve()
-  .body<List<PonyDto>>()
+  .body()
 
 RestClient.create()
 ```
@@ -136,7 +144,7 @@ val ponies: List<PonyDto>? = RestClient.create()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
   .header("X-API-KEY", "s3cr3t")
   .retrieve()
-  .body<List<PonyDto>>()
+  .body()
 
 RestClient.create()
   .put()
@@ -147,23 +155,11 @@ val ponies: List<PonyDto>? = RestClient.create()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
   .header("X-API-KEY", "s3cr3t")
   .retrieve()
-  .body<List<PonyDto>>()
+  .body()
 
 RestClient.create()
   .put()
   .uri("http://localhost:8080/api/v1/ponies/{id}")
-```
-```kotlin {10}
-val ponies: List<PonyDto>? = RestClient.create()
-  .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
-  .retrieve()
-  .body<List<PonyDto>>()
-
-RestClient.create()
-  .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
 ```
 ```kotlin {11}
 val ponies: List<PonyDto>? = RestClient.create()
@@ -171,12 +167,12 @@ val ponies: List<PonyDto>? = RestClient.create()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
   .header("X-API-KEY", "s3cr3t")
   .retrieve()
-  .body<List<PonyDto>>()
+  .body()
 
 RestClient.create()
   .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
-  .header("X-API-KEY", "s3cr3t")
+  .uri("http://localhost:8080/api/v1/ponies/{id}")
+  .retrieve()
 ```
 ```kotlin {12}
 val ponies: List<PonyDto>? = RestClient.create()
@@ -184,44 +180,13 @@ val ponies: List<PonyDto>? = RestClient.create()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
   .header("X-API-KEY", "s3cr3t")
   .retrieve()
-  .body<List<PonyDto>>()
+  .body()
 
 RestClient.create()
   .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
-  .header("X-API-KEY", "s3cr3t")
-  .body(pony)
-```
-```kotlin {13}
-val ponies: List<PonyDto>? = RestClient.create()
-  .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
+  .uri("http://localhost:8080/api/v1/ponies/{id}")
   .retrieve()
-  .body<List<PonyDto>>()
-
-RestClient.create()
-  .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
-  .header("X-API-KEY", "s3cr3t")
-  .body(pony)
-  .retrieve()
-```
-```kotlin {14}
-val ponies: List<PonyDto>? = RestClient.create()
-  .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
-  .retrieve()
-  .body<List<PonyDto>>()
-
-RestClient.create()
-  .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
-  .header("X-API-KEY", "s3cr3t")
-  .body(pony)
-  .retrieve()
-  .body<PonyDto>()
+  .body()
 ```
 ```kotlin {8}
 val ponies: List<PonyDto>? = RestClient.create()
@@ -229,7 +194,64 @@ val ponies: List<PonyDto>? = RestClient.create()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
   .header("X-API-KEY", "s3cr3t")
   .retrieve()
-  .body<List<PonyDto>>()
+  .body()
+
+val updated = RestClient.create()
+  .put()
+  .uri("http://localhost:8080/api/v1/ponies/{id}")
+  .retrieve()
+  .body()
+```
+```kotlin {8}
+val ponies: List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .header("X-API-KEY", "s3cr3t")
+  .retrieve()
+  .body()
+
+val updated: PonyDto? = RestClient.create()
+  .put()
+  .uri("http://localhost:8080/api/v1/ponies/{id}")
+  .retrieve()
+  .body()
+```
+```kotlin {10}
+val ponies: List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .header("X-API-KEY", "s3cr3t")
+  .retrieve()
+  .body()
+
+val updated: PonyDto? = RestClient.create()
+  .put()
+  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
+  .retrieve()
+  .body()
+```
+```kotlin {11}
+val ponies: List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .header("X-API-KEY", "s3cr3t")
+  .retrieve()
+  .body()
+
+val updated: PonyDto? = RestClient.create()
+  .put()
+  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
+  .body(pony)
+  .retrieve()
+  .body()
+```
+```kotlin {11}
+val ponies: List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .header("X-API-KEY", "s3cr3t")
+  .retrieve()
+  .body()
 
 val updated: PonyDto? = RestClient.create()
   .put()
@@ -237,7 +259,7 @@ val updated: PonyDto? = RestClient.create()
   .header("X-API-KEY", "s3cr3t")
   .body(pony)
   .retrieve()
-  .body<PonyDto>()
+  .body()
 ```
 ```kotlin {1-2,5}
 @Bean
@@ -249,14 +271,14 @@ class PonyApi(private val client: RestClient) {
     .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
     .header("X-API-KEY", "s3cr3t")
     .retrieve()
-    .body<List<PonyDto>>()
+    .body()
 
   fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
     .uri("http://localhost:8080/api/v1/ponies/{id}", id)
     .header("X-API-KEY", "s3cr3t")
     .body(pony)
     .retrieve()
-    .body<PonyDto>()
+    .body()
 }
 ```
 ```kotlin {7,13}
@@ -269,14 +291,14 @@ class PonyApi(private val client: RestClient) {
     .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
     .header("X-API-KEY", "s3cr3t")
     .retrieve()
-    .body<List<PonyDto>>()
+    .body()
 
   fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
     .uri("http://localhost:8080/api/v1/ponies/{id}", id)
     .header("X-API-KEY", "s3cr3t")
     .body(pony)
     .retrieve()
-    .body<PonyDto>()
+    .body()
 }
 ```
 ```kotlin {2-4,9,15}
@@ -291,14 +313,14 @@ class PonyApi(private val client: RestClient) {
     .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
     .header("X-API-KEY", "s3cr3t")
     .retrieve()
-    .body<List<PonyDto>>()
+    .body()
 
   fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
     .uri("/api/v1/ponies/{id}", id)
     .header("X-API-KEY", "s3cr3t")
     .body(pony)
     .retrieve()
-    .body<PonyDto>()
+    .body()
 }
 ```
 ```kotlin {10,16}
@@ -313,14 +335,14 @@ class PonyApi(private val client: RestClient) {
     .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
     .header("X-API-KEY", "s3cr3t")
     .retrieve()
-    .body<List<PonyDto>>()
+    .body()
 
   fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
     .uri("/api/v1/ponies/{id}", id)
     .header("X-API-KEY", "s3cr3t")
     .body(pony)
     .retrieve()
-    .body<PonyDto>()
+    .body()
 }
 ```
 ```kotlin {4}
@@ -335,13 +357,13 @@ class PonyApi(private val client: RestClient) {
   fun findByName(name: String): List<PonyDto>? = client.get()
     .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
     .retrieve()
-    .body<List<PonyDto>>()
+    .body()
 
   fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
     .uri("/api/v1/ponies/{id}", id)
     .body(pony)
     .retrieve()
-    .body<PonyDto>()
+    .body()
 }
 ```
 ```kotlin {2}
@@ -356,13 +378,13 @@ class PonyApi(private val client: RestClient) {
   fun findByName(name: String): List<PonyDto>? = client.get()
     .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
     .retrieve()
-    .body<List<PonyDto>>()
+    .body()
 
   fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
     .uri("/api/v1/ponies/{id}", id)
     .body(pony)
     .retrieve()
-    .body<PonyDto>()
+    .body()
 }
 ```
 ````
@@ -378,20 +400,21 @@ class PonyApi(private val client: RestClient) {
 
 <!--
 GET :
-create() : un client sans configuration.
-get() puis uri() : la méthode HTTP et l'URL. Le query param passe par l'UriBuilder : ?name=..., encodé pour nous.
-header() : la clé d'API, pour cette requête.
+create() : un client sans configuration. get() puis uri() : la méthode HTTP et l'URL.
 retrieve() : on veut le corps de la réponse ; rien ne part tant qu'on n'appelle pas body().
-body<T>() est une extension Kotlin : le type est réifié, pas besoin de PonyDto::class.java.
+body() sans type : Kotlin ne sait pas quoi désérialiser. On prend le retour dans une val,
+puis on type la val : body() est une extension réifiée, le type est déduit de la val.
+(Équivalent : body<List<PonyDto>>().)
+Ensuite le query param, via l'UriBuilder : ?name=..., encodé pour nous. Puis la clé d'API en header.
 
 PUT :
-Le path param : {id} dans le template, la valeur en paramètre, encodée pour nous.
-body(pony) avant retrieve() = la requête, body<PonyDto>() après = la réponse.
-toEntity<T>() à la place de body<T>() donne aussi le statut et les headers.
+Même squelette. Puis le path param : {id} dans le template, la valeur en paramètre, encodée pour nous.
+body(pony) avant retrieve() = le corps de la requête, body() après = celui de la réponse.
+toEntity<T>() à la place de body() donne aussi le statut et les headers.
 
 Bean :
 RestClient est immuable et thread-safe : on le crée une fois, c'est un bon candidat pour un bean
-(le @Bean est dans une classe @Configuration).
+(le @Bean est dans une classe @Configuration). body() prend le type de retour de la fonction.
 L'URL de base est répétée (en rouge), puis mise en commun avec baseUrl.
 Le header est répété (en rouge), puis mis en commun avec defaultHeader. En vrai, la clé vient d'une propriété.
 Enfin on injecte le builder de Spring Boot au lieu de RestClient.builder().

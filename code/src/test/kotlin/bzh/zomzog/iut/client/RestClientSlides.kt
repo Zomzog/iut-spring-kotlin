@@ -42,7 +42,7 @@ object RawCalls {
         .uri("$baseUrl/api/v1/ponies") { it.queryParam("name", name).build() }
         .header("X-API-KEY", "s3cr3t")
         .retrieve()
-        .body<List<PonyDto>>()
+        .body()
 
     fun update(baseUrl: String, id: Long, pony: PonyDto): PonyDto? = RestClient.create()
         .put()
@@ -50,7 +50,7 @@ object RawCalls {
         .header("X-API-KEY", "s3cr3t")
         .body(pony)
         .retrieve()
-        .body<PonyDto>()
+        .body()
 }
 
 /** Slide "bean", étape 1 : le client devient un bean, URL et header sont encore dans chaque appel. */
@@ -62,14 +62,14 @@ object ClientAsBean {
             .uri("$baseUrl/api/v1/ponies") { it.queryParam("name", name).build() }
             .header("X-API-KEY", "s3cr3t")
             .retrieve()
-            .body<List<PonyDto>>()
+            .body()
 
         fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
             .uri("$baseUrl/api/v1/ponies/{id}", id)
             .header("X-API-KEY", "s3cr3t")
             .body(pony)
             .retrieve()
-            .body<PonyDto>()
+            .body()
     }
 }
 
@@ -84,14 +84,14 @@ object BaseUrlInCommon {
             .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
             .header("X-API-KEY", "s3cr3t")
             .retrieve()
-            .body<List<PonyDto>>()
+            .body()
 
         fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
             .uri("/api/v1/ponies/{id}", id)
             .header("X-API-KEY", "s3cr3t")
             .body(pony)
             .retrieve()
-            .body<PonyDto>()
+            .body()
     }
 }
 
@@ -111,13 +111,13 @@ object HeaderInCommon {
         fun findByName(name: String): List<PonyDto>? = client.get()
             .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
             .retrieve()
-            .body<List<PonyDto>>()
+            .body()
 
         fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
             .uri("/api/v1/ponies/{id}", id)
             .body(pony)
             .retrieve()
-            .body<PonyDto>()
+            .body()
     }
 }
 
