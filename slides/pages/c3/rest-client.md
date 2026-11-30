@@ -436,7 +436,7 @@ class PonyApi(private val client: RestClient) {
     .requiredBody()
 }
 ```
-```kotlin {2}
+```kotlin {2|all}
 @Bean
 fun ponyClient(builder: RestClient.Builder): RestClient = builder
   .baseUrl("http://localhost:8080")
@@ -645,10 +645,16 @@ class: text-left
 client.get()
   .uri("/api/v1/ponies/{id}", id)
   .retrieve()
+  .body<PonyDto>()
+```
+```kotlin {4}
+client.get()
+  .uri("/api/v1/ponies/{id}", id)
+  .retrieve()
   .onStatus({ it.isError }) { _, res -> throw PonyApiException("${res.statusCode}") }
   .body<PonyDto>()
 ```
-```kotlin {5}
+```kotlin {5|4-5}
 client.get()
   .uri("/api/v1/ponies/{id}", id)
   .retrieve()
@@ -666,13 +672,13 @@ client.get()
 ```
 ````
 
-<div v-click="[1, 2]">
+<div v-click="[3, 4]">
 
 Le premier `onStatus` qui correspond gagne : ici, un 404 donne une `PonyApiException`
 
 </div>
 
-<div v-click="2">
+<div v-click="4">
 
 Du plus précis au plus général, comme les `catch`
 
