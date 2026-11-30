@@ -1,11 +1,9 @@
 package bzh.zomzog.iut.client
 
-import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.retry.RetryPolicy
 import org.springframework.core.retry.RetryTemplate
 import org.springframework.http.ProblemDetail
-import org.springframework.http.ResponseEntity
 import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestBody
@@ -20,7 +18,6 @@ import org.springframework.web.service.annotation.PostExchange
 import org.springframework.web.service.invoker.HttpServiceProxyFactory
 import org.springframework.web.service.invoker.createClient
 import org.springframework.web.service.registry.ImportHttpServices
-import org.springframework.web.client.toEntity
 import java.net.URI
 import java.net.http.HttpClient
 import java.time.Duration
@@ -38,37 +35,98 @@ class NotFoundException(uri: URI) : RuntimeException("$uri not found")
 
 class PonyApiException(message: String?) : RuntimeException(message)
 
-/** Slide "RestClient : création". */
-object Creation {
-    fun create(baseUrl: String): RestClient = RestClient.create(baseUrl)
+/** Slide "RestClient : création et appels", étapes 1 et 2 : sans rien. */
+object RawCalls {
+    fun findByName(baseUrl: String, name: String): List<PonyDto>? = RestClient.create()
+        .get()
+        .uri("$baseUrl/api/v1/ponies") { it.queryParam("name", name).build() }
+        .header("X-API-KEY", "s3cr3t")
+        .retrieve()
+        .body<List<PonyDto>>()
 
-    fun build(baseUrl: String): RestClient = RestClient.builder()
+    fun create(baseUrl: String, pony: PonyDto): PonyDto? = RestClient.create()
+        .post()
+        .uri("$baseUrl/api/v1/ponies")
+        .header("X-API-KEY", "s3cr3t")
+        .body(pony)
+        .retrieve()
+        .body<PonyDto>()
+}
+
+/** Étape 3 : le client devient un bean, URL et header sont encore dans chaque appel. */
+object ClientAsBean {
+    fun ponyClient(): RestClient = RestClient.create()
+
+    class PonyApi(private val client: RestClient, private val baseUrl: String) {
+        fun findByName(name: String): List<PonyDto>? = client.get()
+            .uri("$baseUrl/api/v1/ponies") { it.queryParam("name", name).build() }
+            .header("X-API-KEY", "s3cr3t")
+            .retrieve()
+            .body<List<PonyDto>>()
+
+        fun create(pony: PonyDto): PonyDto? = client.post()
+            .uri("$baseUrl/api/v1/ponies")
+            .header("X-API-KEY", "s3cr3t")
+            .body(pony)
+            .retrieve()
+            .body<PonyDto>()
+    }
+}
+
+/** Étape 4 : l'URL de base en commun. */
+object BaseUrlInCommon {
+    fun ponyClient(baseUrl: String): RestClient = RestClient.builder()
         .baseUrl(baseUrl)
-        .defaultHeader("X-Client", "iut")
         .build()
+
+    class PonyApi(private val client: RestClient) {
+        fun findByName(name: String): List<PonyDto>? = client.get()
+            .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
+            .header("X-API-KEY", "s3cr3t")
+            .retrieve()
+            .body<List<PonyDto>>()
+
+        fun create(pony: PonyDto): PonyDto? = client.post()
+            .uri("/api/v1/ponies")
+            .header("X-API-KEY", "s3cr3t")
+            .body(pony)
+            .retrieve()
+            .body<PonyDto>()
+    }
 }
 
-/** Slide "RestClient : builder préconfiguré" (le builder est un bean prototype fourni par Spring Boot). */
-@Configuration
-class RestClientConfig {
-    @Bean
-    fun ponyClient(builder: RestClient.Builder): RestClient = builder
-        .baseUrl("http://localhost:8080")
+/** Étapes 5 et 6 : le header en commun, puis le builder injecté. */
+object HeaderInCommon {
+    fun ponyClient(baseUrl: String): RestClient = RestClient.builder()
+        .baseUrl(baseUrl)
+        .defaultHeader("X-API-KEY", "s3cr3t")
         .build()
+
+    fun ponyClient(builder: RestClient.Builder, baseUrl: String): RestClient = builder
+        .baseUrl(baseUrl)
+        .defaultHeader("X-API-KEY", "s3cr3t")
+        .build()
+
+    class PonyApi(private val client: RestClient) {
+        fun findByName(name: String): List<PonyDto>? = client.get()
+            .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
+            .retrieve()
+            .body<List<PonyDto>>()
+
+        fun create(pony: PonyDto): PonyDto? = client.post()
+            .uri("/api/v1/ponies")
+            .body(pony)
+            .retrieve()
+            .body<PonyDto>()
+    }
 }
 
-/** Slides "RestClient : GET" et "RestClient : POST". */
+/** Appel par id, utilisé par les slides de gestion d'erreur. */
 class Calls(private val client: RestClient) {
     fun findById(id: Long): PonyDto? = client.get()
         .uri("/api/v1/ponies/{id}", id)
         .retrieve()
         .body<PonyDto>()
-
-    fun create(pony: PonyDto): ResponseEntity<PonyDto> = client.post()
-        .uri("/api/v1/ponies")
-        .body(pony)
-        .retrieve()
-        .toEntity<PonyDto>()
 }
 
 /** Slide "Gestion d'erreur : try / catch". */

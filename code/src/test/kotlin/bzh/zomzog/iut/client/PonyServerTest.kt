@@ -74,6 +74,7 @@ abstract class PonyServerTest {
     fun resetServer() {
         server.flakyCalls.set(0)
         server.flakyFailures = 2
+        server.apiKeys.clear()
     }
 
     /** Un port où personne n'écoute. */

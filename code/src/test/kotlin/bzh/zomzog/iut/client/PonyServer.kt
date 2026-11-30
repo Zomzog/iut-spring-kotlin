@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.net.URI
@@ -26,14 +27,25 @@ class PonyServer {
     @Volatile
     var flakyFailures = 2
 
+    /** Les clés d'API reçues, remises à zéro par chaque test. */
+    val apiKeys = java.util.concurrent.CopyOnWriteArrayList<String?>()
+
+    @GetMapping("/api/v1/ponies")
+    fun findByName(@RequestParam name: String, @RequestHeader("X-API-KEY", required = false) apiKey: String?): List<PonyDto> {
+        apiKeys += apiKey
+        return listOf(PonyDto(1, "Rainbow Dash"), PonyDto(3, "Rarity")).filter { it.name.contains(name, ignoreCase = true) }
+    }
+
     @GetMapping("/api/v1/ponies/{id}")
     fun findById(@PathVariable id: Long): ResponseEntity<Any> =
         if (id == 1L) ResponseEntity.ok(PonyDto(1, "Rainbow Dash"))
         else ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Pony $id not found")).build()
 
     @PostMapping("/api/v1/ponies")
-    fun create(@RequestBody pony: PonyDto): ResponseEntity<PonyDto> =
-        ResponseEntity.created(URI("/api/v1/ponies/2")).body(pony.copy(id = 2))
+    fun create(@RequestBody pony: PonyDto, @RequestHeader("X-API-KEY", required = false) apiKey: String?): ResponseEntity<PonyDto> {
+        apiKeys += apiKey
+        return ResponseEntity.created(URI("/api/v1/ponies/2")).body(pony.copy(id = 2))
+    }
 
     @GetMapping("/api/v1/unavailable/ponies/{id}")
     fun unavailable(@PathVariable id: Long): ResponseEntity<Any> =

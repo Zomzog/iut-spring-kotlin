@@ -69,76 +69,135 @@ layout: full
 class: text-left
 ---
 
-## RestClient : création
+## RestClient : création et appels
 
 ````md magic-move
 ```kotlin
-val client = RestClient.create("http://localhost:8080")
+fun findByName(name: String): List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .header("X-API-KEY", "s3cr3t")
+  .retrieve()
+  .body<List<PonyDto>>()
 ```
-```kotlin
-val client = RestClient.builder()
-  .baseUrl("http://localhost:8080")
-  .build()
-```
-```kotlin
-val client = RestClient.builder()
-  .baseUrl("http://localhost:8080")
-  .defaultHeader("X-Client", "iut")
-  .build()
-```
-````
+```kotlin {8-14}
+fun findByName(name: String): List<PonyDto>? = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .header("X-API-KEY", "s3cr3t")
+  .retrieve()
+  .body<List<PonyDto>>()
 
-<v-click at="1">
-
-Le builder permet de configurer le client : URL de base, headers par défaut, gestion d'erreur, timeouts...
-
-</v-click>
-
-<!--
-RestClient est immuable et thread-safe : on le crée une fois et on le réutilise.
--->
-
----
-layout: full
-class: text-left
----
-
-## RestClient : appels
-
-````md magic-move
-```kotlin
-val pony: PonyDto? = client.get()
-  .uri("/api/v1/ponies/{id}", id)
+fun create(pony: PonyDto): PonyDto? = RestClient.create()
+  .post()
+  .uri("http://localhost:8080/api/v1/ponies")
+  .header("X-API-KEY", "s3cr3t")
+  .body(pony)
   .retrieve()
   .body<PonyDto>()
 ```
-```kotlin
-val created: ResponseEntity<PonyDto> = client.post()
-  .uri("/api/v1/ponies")
-  .body(pony)
-  .retrieve()
-  .toEntity<PonyDto>()
-```
-```kotlin
-val created: ResponseEntity<PonyDto> = client.post()
-  .uri("/api/v1/ponies")
-  .body(pony)
-  .retrieve()
-  .toEntity<PonyDto>()
+```kotlin {1-2,5}
+@Bean
+fun ponyClient(): RestClient = RestClient.create()
 
-created.statusCode       // 201 CREATED
-created.headers.location // /api/v1/ponies/2
-created.body             // PonyDto(id=2, name=Pinkie Pie)
+@Service
+class PonyApi(private val client: RestClient) {
+  fun findByName(name: String): List<PonyDto>? = client.get()
+    .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+    .header("X-API-KEY", "s3cr3t")
+    .retrieve()
+    .body<List<PonyDto>>()
+
+  fun create(pony: PonyDto): PonyDto? = client.post()
+    .uri("http://localhost:8080/api/v1/ponies")
+    .header("X-API-KEY", "s3cr3t")
+    .body(pony)
+    .retrieve()
+    .body<PonyDto>()
+}
+```
+```kotlin {2-4,9,15}
+@Bean
+fun ponyClient(): RestClient = RestClient.builder()
+  .baseUrl("http://localhost:8080")
+  .build()
+
+@Service
+class PonyApi(private val client: RestClient) {
+  fun findByName(name: String): List<PonyDto>? = client.get()
+    .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
+    .header("X-API-KEY", "s3cr3t")
+    .retrieve()
+    .body<List<PonyDto>>()
+
+  fun create(pony: PonyDto): PonyDto? = client.post()
+    .uri("/api/v1/ponies")
+    .header("X-API-KEY", "s3cr3t")
+    .body(pony)
+    .retrieve()
+    .body<PonyDto>()
+}
+```
+```kotlin {4}
+@Bean
+fun ponyClient(): RestClient = RestClient.builder()
+  .baseUrl("http://localhost:8080")
+  .defaultHeader("X-API-KEY", "s3cr3t")
+  .build()
+
+@Service
+class PonyApi(private val client: RestClient) {
+  fun findByName(name: String): List<PonyDto>? = client.get()
+    .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
+    .retrieve()
+    .body<List<PonyDto>>()
+
+  fun create(pony: PonyDto): PonyDto? = client.post()
+    .uri("/api/v1/ponies")
+    .body(pony)
+    .retrieve()
+    .body<PonyDto>()
+}
+```
+```kotlin {2}
+@Bean
+fun ponyClient(builder: RestClient.Builder): RestClient = builder
+  .baseUrl("http://localhost:8080")
+  .defaultHeader("X-API-KEY", "s3cr3t")
+  .build()
+
+@Service
+class PonyApi(private val client: RestClient) {
+  fun findByName(name: String): List<PonyDto>? = client.get()
+    .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
+    .retrieve()
+    .body<List<PonyDto>>()
+
+  fun create(pony: PonyDto): PonyDto? = client.post()
+    .uri("/api/v1/ponies")
+    .body(pony)
+    .retrieve()
+    .body<PonyDto>()
+}
 ```
 ````
 
 <!--
-body<T>() et toEntity<T>() sont des extensions Kotlin : le type est réifié,
-pas besoin de PonyDto::class.java.
+Étape 1 : un GET avec un query param, la clé d'API en header.
+body<T>() est une extension Kotlin : le type est réifié, pas besoin de PonyDto::class.java.
+retrieve() ne fait rien tant qu'on n'appelle pas body().
 
-body() renvoie le corps seul, toEntity() renvoie aussi le statut et les headers.
+Étape 2 : un POST avec un body, sérialisé en JSON. Même URL, même header : ça se répète.
+toEntity<T>() à la place de body<T>() donne aussi le statut et les headers.
 
-retrieve() ne fait rien tant qu'on n'appelle pas body() ou toEntity().
+Étape 3 : RestClient est immuable et thread-safe : on le crée une fois, c'est un bon candidat pour un bean
+(le @Bean est dans une classe @Configuration).
+
+Étape 4 : l'URL de base en commun, les appels n'ont plus que le chemin.
+
+Étape 5 : le header en commun. En vrai, la clé vient d'une propriété, pas du code.
+
+Étape 6 : on injecte le builder de Spring Boot au lieu de RestClient.builder().
 -->
 
 ---
@@ -146,30 +205,13 @@ layout: full
 class: text-left
 ---
 
-## RestClient : en bean
+## RestClient : le builder préconfiguré
 
-````md magic-move
 ```kotlin
-@Configuration
-class RestClientConfig {
-  @Bean
-  fun ponyClient(): RestClient = RestClient.builder()
-    .baseUrl("http://localhost:8080")
-    .build()
-}
+fun ponyClient(builder: RestClient.Builder): RestClient = builder
 ```
-```kotlin
-@Configuration
-class RestClientConfig {
-  @Bean
-  fun ponyClient(builder: RestClient.Builder): RestClient = builder
-    .baseUrl("http://localhost:8080")
-    .build()
-}
-```
-````
 
-<v-click at="1">
+<v-clicks>
 
 Spring Boot fournit un `RestClient.Builder` **préconfiguré** :
 
@@ -179,12 +221,10 @@ Spring Boot fournit un `RestClient.Builder` **préconfiguré** :
 
 C'est un bean `prototype` : chaque injection reçoit un nouveau builder
 
-</v-click>
+</v-clicks>
 
 <!--
-RestClient est stateless : c'est un bon candidat pour un bean.
-
-Avec RestClient.builder(), on perd tout ce que Spring Boot a configuré.
+Avec RestClient.builder() ou RestClient.create(), on perd tout ce que Spring Boot a configuré.
 
 Prototype : si deux beans modifient le builder injecté,
 ils ne se marchent pas dessus.

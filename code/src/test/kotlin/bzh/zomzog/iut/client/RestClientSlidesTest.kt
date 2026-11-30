@@ -15,7 +15,6 @@ import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.core.retry.RetryPolicy
 import org.springframework.core.retry.RetryTemplate
-import org.springframework.http.HttpStatus
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
@@ -29,12 +28,52 @@ class RestClientSlidesTest : PonyServerTest() {
     @Autowired
     lateinit var builders: ObjectProvider<RestClient.Builder>
 
-    private fun client() = Creation.create(baseUrl)
+    private fun client() = RestClient.create(baseUrl)
+
+    private val rarity = PonyDto(3, "Rarity")
+    private val created = PonyDto(2, "Pinkie Pie")
 
     @Test
-    fun `create and build give a working client`() {
-        assertThat(Calls(Creation.create(baseUrl)).findById(1)).isEqualTo(PonyDto(1, "Rainbow Dash"))
-        assertThat(Calls(Creation.build(baseUrl)).findById(1)).isEqualTo(PonyDto(1, "Rainbow Dash"))
+    fun `step 1 and 2, GET with a query param and POST with a body, the api key in each call`() {
+        assertThat(RawCalls.findByName(baseUrl, "rar")).isEqualTo(listOf(rarity))
+        assertThat(RawCalls.create(baseUrl, PonyDto(name = "Pinkie Pie"))).isEqualTo(created)
+        assertThat(server.apiKeys.toList()).isEqualTo(listOf("s3cr3t", "s3cr3t"))
+    }
+
+    @Test
+    fun `step 3, the client as a bean`() {
+        val api = ClientAsBean.PonyApi(ClientAsBean.ponyClient(), baseUrl)
+
+        assertThat(api.findByName("rar")).isEqualTo(listOf(rarity))
+        assertThat(api.create(PonyDto(name = "Pinkie Pie"))).isEqualTo(created)
+        assertThat(server.apiKeys.toList()).isEqualTo(listOf("s3cr3t", "s3cr3t"))
+    }
+
+    @Test
+    fun `step 4, the base url in common, the query param still works`() {
+        val api = BaseUrlInCommon.PonyApi(BaseUrlInCommon.ponyClient(baseUrl))
+
+        assertThat(api.findByName("rar")).isEqualTo(listOf(rarity))
+        assertThat(api.create(PonyDto(name = "Pinkie Pie"))).isEqualTo(created)
+        assertThat(server.apiKeys.toList()).isEqualTo(listOf("s3cr3t", "s3cr3t"))
+    }
+
+    @Test
+    fun `step 5, the header in common`() {
+        val api = HeaderInCommon.PonyApi(HeaderInCommon.ponyClient(baseUrl))
+
+        assertThat(api.findByName("rar")).isEqualTo(listOf(rarity))
+        assertThat(api.create(PonyDto(name = "Pinkie Pie"))).isEqualTo(created)
+        assertThat(server.apiKeys.toList()).isEqualTo(listOf("s3cr3t", "s3cr3t"))
+    }
+
+    @Test
+    fun `step 6, the injected builder`() {
+        val api = HeaderInCommon.PonyApi(HeaderInCommon.ponyClient(builders.getObject(), baseUrl))
+
+        assertThat(api.findByName("rar")).isEqualTo(listOf(rarity))
+        assertThat(api.create(PonyDto(name = "Pinkie Pie"))).isEqualTo(created)
+        assertThat(server.apiKeys.toList()).isEqualTo(listOf("s3cr3t", "s3cr3t"))
     }
 
     @Test
@@ -49,21 +88,12 @@ class RestClientSlidesTest : PonyServerTest() {
     }
 
     @Test
-    fun `toEntity gives the status, the headers and the body`() {
-        val response = Calls(client()).create(PonyDto(name = "Pinkie Pie"))
-
-        assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
-        assertThat(response.headers.location.toString()).isEqualTo("/api/v1/ponies/2")
-        assertThat(response.body).isEqualTo(PonyDto(2, "Pinkie Pie"))
-    }
-
-    @Test
     fun `retrieve throws on 4xx, 5xx and network errors`() {
         assertFailure { Calls(client()).findById(42) }.isInstanceOf(HttpClientErrorException.NotFound::class)
         assertFailure {
             client().get().uri("/api/v1/unavailable/ponies/{id}", 1).retrieve().body<PonyDto>()
         }.isInstanceOf(HttpServerErrorException.ServiceUnavailable::class)
-        assertFailure { Calls(Creation.create(closedPortUrl())).findById(1) }
+        assertFailure { Calls(RestClient.create(closedPortUrl())).findById(1) }
             .isInstanceOf(ResourceAccessException::class)
     }
 
