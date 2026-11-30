@@ -106,13 +106,13 @@ class: text-left
 <div class="ide-row" style="padding-left:2.4em">▾ <span class="ic ic-pkg"></span>iut</div>
 <div class="ide-row" style="padding-left:3.6em">▾ <span class="ic ic-pkg"></span>amphi<span v-click.at="1" class="ide-hl yellow"></span></div>
 <div class="ide-row ide-file" style="padding-left:4.8em"><span class="ic ic-kt"></span>AmphiApplication.kt<span v-click.at="1" class="ide-hl yellow"></span></div>
-<div class="ide-row ide-file" style="padding-left:4.8em"><span class="ic ic-kt"></span>TdConfig.kt<span v-click.at="2" class="ide-hl green"></span></div>
+<div class="ide-row ide-file" style="padding-left:4.8em"><span class="ic ic-kt"></span><span v-mark.circle.red="2">TdConfig.kt</span><span v-click.at="1" class="ide-hl yellow"></span></div>
 <div class="ide-row" style="padding-left:4.8em">▸ <span class="ic ic-pkg"></span>controller<span v-click.at="1" class="ide-hl yellow"></span></div>
 <div class="ide-row" style="padding-left:4.8em">▸ <span class="ic ic-pkg"></span>repository<span v-click.at="1" class="ide-hl yellow"></span></div>
 <div class="ide-row" style="padding-left:4.8em">▸ <span class="ic ic-pkg"></span>service<span v-click.at="1" class="ide-hl yellow"></span></div>
 <div class="ide-row" style="padding-left:3.6em">▾ <span class="ic ic-pkg"></span>td</div>
-<div class="ide-row" style="padding-left:4.8em">▸ <span class="ic ic-pkg"></span>exo1<span v-click.at="2" class="ide-hl green"></span></div>
-<div class="ide-row" style="padding-left:4.8em">▸ <span class="ic ic-pkg"></span>exo10<span v-click.at="2" class="ide-hl green"></span></div>
+<div class="ide-row" style="padding-left:4.8em">▸ <span class="ic ic-pkg"></span>exo1<span v-click.at="3" class="ide-hl green"></span></div>
+<div class="ide-row" style="padding-left:4.8em">▸ <span class="ic ic-pkg"></span>exo10<span v-click.at="3" class="ide-hl green"></span></div>
 </div>
 
 ::right::
@@ -149,7 +149,7 @@ layout: full
 class: text-left
 ---
 
-# tl;dr
+# TL;DR
 
 ## Injection constructeur >  Autowired
 

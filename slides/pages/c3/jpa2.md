@@ -221,7 +221,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contact: ContactEntity,
 )
 
 @Entity
@@ -239,7 +238,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contact: ContactEntity,
 )
 
 @Entity
@@ -257,7 +255,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contact: ContactEntity,
 )
 
 @Entity
@@ -275,7 +272,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contact: ContactEntity,
 )
 
 @Entity
@@ -514,6 +510,7 @@ Alternative : rester en unidirectionnel et retrouver le user avec userRepository
 layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
+transition: fade
 ---
 
 ::title::
@@ -526,19 +523,19 @@ users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="6">1</span> | Discord      |
+| <span v-mark.circle.red="5">1</span> | Discord      |
 | 2   | Rainbow Dash |
-| <span v-mark.circle.blue="7">3</span> | Pinkie Pie   |
+| <span v-mark.circle.blue="6">3</span> | Pinkie Pie   |
 
 <div v-click="2">
 
 contact
 
-| id | phone_number | <span v-click="5"><b>user_id</b></span> |
+| id | phone_number | <span v-click="4"><b>user_id</b></span> |
 | -- | -- | -- |
-| 101 | 0601020304 | <span v-click="5"><span v-mark.circle.red="6">1</span></span> |
-| 102 | 0602030405 | <span v-click="5"><span v-mark.circle.red="6">1</span></span> |
-| 103 | 0603040506 | <span v-click="5"><span v-mark.circle.blue="7">3</span></span> |
+| 101 | 0601020304 | <span v-click="4"><span v-mark.circle.red="5">1</span></span> |
+| 102 | 0602030405 | <span v-click="4"><span v-mark.circle.red="5">1</span></span> |
+| 103 | 0603040506 | <span v-click="4"><span v-mark.circle.blue="6">3</span></span> |
 
 </div>
 
@@ -580,7 +577,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
@@ -598,7 +594,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
@@ -616,7 +611,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val contacts: MutableList<ContactEntity> = mutableListOf(),
 )
 
 @Entity
@@ -900,6 +894,7 @@ C'est le mapping le plus simple : un seul côté, celui qui porte la clé. Pour 
 layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
+transition: fade
 ---
 
 ::title::
@@ -912,8 +907,8 @@ users
 
 | id  | name         |
 | --- | ------------ |
-| <span v-mark.circle.red="6">1</span> | Discord      |
-| <span v-mark.box.green="7">2</span> | Rainbow Dash |
+| <span v-mark.circle.red="5">1</span> | Discord      |
+| <span v-mark.box.green="6">2</span> | Rainbow Dash |
 
 <div v-click="2">
 
@@ -921,20 +916,20 @@ groups
 
 | id | name |
 | -- | -- |
-| <span v-mark.circle.red="6"><span v-mark.box.green="{ at: 7, padding: 8 }">101</span></span> | Admin |
-| <span v-mark.circle.red="6">102</span> | Dev |
+| <span v-mark.circle.red="5"><span v-mark.box.green="{ at: 6, padding: 8 }">101</span></span> | Admin |
+| <span v-mark.circle.red="5">102</span> | Dev |
 
 </div>
 
-<div v-click="5">
+<div v-click="4">
 
 user_group
 
 | user_id | group_id |
 | -- | -- |
-| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">101</span> |
-| <span v-mark.circle.red="6">1</span> | <span v-mark.circle.red="6">102</span> |
-| <span v-mark.box.green="7">2</span> | <span v-mark.box.green="7">101</span> |
+| <span v-mark.circle.red="5">1</span> | <span v-mark.circle.red="5">101</span> |
+| <span v-mark.circle.red="5">1</span> | <span v-mark.circle.red="5">102</span> |
+| <span v-mark.box.green="6">2</span> | <span v-mark.box.green="6">101</span> |
 
 </div>
 
@@ -976,7 +971,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val groups: MutableList<GroupEntity> = mutableListOf(),
 )
 
 @Entity
@@ -994,7 +988,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val groups: MutableList<GroupEntity> = mutableListOf(),
 )
 
 @Entity
@@ -1012,7 +1005,6 @@ class UserEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long?,
     val name: String,
-    val groups: MutableList<GroupEntity> = mutableListOf(),
 )
 
 @Entity
@@ -1586,16 +1578,12 @@ Un groupe est partagé : avec ALL, supprimer un user tente de supprimer ses grou
 -->
 
 ---
-layout: TwoColumnsTitle
+layout: full
 class: text-left
 routeAlias: orphan-removal
 ---
 
-::title::
-
 ## orphanRemoval
-
-::left::
 
 ````md magic-move
 ```kotlin
@@ -1609,8 +1597,6 @@ val contacts: MutableList<ContactEntity> = mutableListOf()
 val contacts: MutableList<ContactEntity> = mutableListOf()
 ```
 ````
-
-::right::
 
 ````md magic-move
 ```kotlin
@@ -1683,13 +1669,6 @@ Relit la clé du côté propriétaire et n'ajoute aucune colonne. Seul le propri
 </div>
 </div>
 
-<br/>
-
-| Relation | Côté propriétaire | Côté inverse | Clé étrangère |
-| --- | --- | --- | --- |
-| One-to-One | `@OneToOne` + `@JoinColumn` | `@OneToOne` + `mappedBy` | sur la table du propriétaire |
-| One-to-Many / Many-to-One | `@ManyToOne` + `@JoinColumn` | `@OneToMany` + `mappedBy` | sur la table du côté many |
-| Many-to-Many | `@ManyToMany` + `@JoinTable` | `@ManyToMany` + `mappedBy` | dans la table de jointure |
 
 <!--
 Résumé de toute la partie : trois annotations pour toutes les jointures, puis où elles se placent pour chaque relation
@@ -1698,3 +1677,17 @@ En amphi : ce TL;DR puis « Choisir sa jointure »
 
 Les variantes qui suivent sont une référence à relire pendant le TD, avec le SQL généré en face
 -->
+
+---
+layout: full
+class: text-left
+---
+
+## TL;DR Jointures : où se placent les clés
+
+| Relation | Côté propriétaire | Côté inverse | Clé étrangère |
+| --- | --- | --- | --- |
+| One-to-One | `@OneToOne` + `@JoinColumn` | `@OneToOne` + `mappedBy` | sur la table du propriétaire |
+| One-to-Many / Many-to-One | `@ManyToOne` + `@JoinColumn` | `@OneToMany` + `mappedBy` | sur la table du côté many |
+| Many-to-Many | `@ManyToMany` + `@JoinTable` | `@ManyToMany` + `mappedBy` | dans la table de jointure |
+

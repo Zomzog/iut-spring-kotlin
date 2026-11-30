@@ -156,121 +156,97 @@ fun transactionalUpdate() {
 </div>
 
 ---
-layout: TwoColumnsTitle
+layout: full
 class: text-left
 ---
 
-::title::
+## Écrire en base
 
-## @Modifying
+Toute modification de la base doit être dans une transaction.
 
-::left::
+`accounts` est le `AccountRepository` injecté dans le service.
 
-Sans `@Modifying`
+Exception : `save()` ouvre sa propre transaction, car `SimpleJpaRepository` est annoté `@Transactional`.
+
+**Sans** `@Transactional`
 
 ```kotlin
-interface AccountRepository : JpaRepository<Account, Long> {
-  @Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
-  fun addBalance(@Param("id") id: Long, @Param("amount") amount: Long): Int
-}
+fun credit() = accounts.addBalance(1, 10)
 ```
+
+`InvalidDataAccessApiUsageException` : pas de transaction active
 
 <div v-click>
 
-Spring exécute la requête comme un `SELECT` : `InvalidDataAccessApiUsageException`
+**Avec** `@Transactional`
+
+```kotlin
+@Transactional
+fun credit() = accounts.addBalance(1, 10)
+```
+
+L'écriture est exécutée dans la transaction
 
 </div>
 
-::right::
+---
+layout: full
+class: text-left
+---
 
-Avec `@Modifying`
+## @Modifying
+
+**Sans** `@Modifying`
 
 ```kotlin
-interface AccountRepository : JpaRepository<Account, Long> {
-  @Modifying
-  @Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
-  fun addBalance(@Param("id") id: Long, @Param("amount") amount: Long): Int
-}
+@Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
+fun addBalance(id: Long, amount: Long): Int
 ```
 
 <div v-click>
+
+`InvalidDataAccessApiUsageException` : la requête est exécutée comme un `SELECT`
+
+</div>
+
+<div v-click>
+
+**Avec** `@Modifying`
+
+```kotlin
+@Modifying
+@Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
+fun addBalance(id: Long, amount: Long): Int
+```
 
 La requête est exécutée comme un `UPDATE` et renvoie le nombre de lignes modifiées
 
 </div>
 
 ---
-layout: TwoColumnsTitle
+layout: full
 class: text-left
 ---
-
-::title::
-
-## @Modifying : transaction
-
-::left::
-
-Sans `@Transactional`
-
-```kotlin
-fun credit() {
-  accounts.addBalance(1, 10)
-}
-```
-
-<div v-click>
-
-`InvalidDataAccessApiUsageException` : pas de transaction active
-
-</div>
-
-::right::
-
-Avec `@Transactional`
-
-```kotlin
-@Transactional
-fun credit() {
-  accounts.addBalance(1, 10)
-}
-```
-
-<div v-click>
-
-La requête est exécutée dans la transaction
-
-</div>
-
----
-layout: TwoColumnsTitle
-class: text-left
----
-
-::title::
 
 ## @Modifying : persistence context
 
-::left::
-
-Sans `clearAutomatically`
+**Sans** `clearAutomatically`
 
 ```kotlin
-val account = accounts.findById(1).get() // balance = 100
-accounts.addBalance(1, 10)               // UPDATE en base : 110
+val account = accounts.findById(1).get() // 100
+accounts.addBalance(1, 10)               // UPDATE : 110
 account.balance                          // 100 : entité périmée
 ```
 
-::right::
+<div v-click>
 
-Avec `clearAutomatically = true`
+**Avec** `clearAutomatically = true`
 
 ```kotlin
-val account = accounts.findById(1).get() // balance = 100
-accounts.addBalanceAndClear(1, 10)       // UPDATE en base : 110, contexte vidé
-accounts.findById(1).get().balance       // 110 : rechargé depuis la base
+val account = accounts.findById(1).get() // 100
+accounts.addBalanceAndClear(1, 10)       // UPDATE : 110, contexte vidé
+accounts.findById(1).get().balance       // 110 : relu en base
 ```
-
-<div v-click>
 
 Le persistence context est vidé après la requête : les entités sont relues depuis la base
 

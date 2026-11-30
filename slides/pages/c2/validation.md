@@ -793,16 +793,6 @@ glowSeed: 1144
 - Pas de `@Validated` sur un contrôleur depuis Spring Framework 6.1
 - Bean Validation ne vérifie pas la cohérence des contraintes (`@Min(6) @Max(4)` ⚠️)
 
-<style>
-:not(pre) > code {
-  background: rgba(255, 255, 255, 0.12);
-  color: inherit;
-  padding: 0 0.3em;
-  border-radius: 0.25em;
-  font-size: 0.85em;
-}
-</style>
-
 <!--
 Sur un contrôleur : rien à ajouter, la validation est native.
 Ailleurs : @Validated.
