@@ -7,6 +7,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isLessThan
 import assertk.assertions.isNotSameInstanceAs
+import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.ObjectProvider
@@ -20,6 +21,7 @@ import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
+import org.springframework.web.client.requiredBody
 import java.time.Duration
 
 /** Ce que les slides RestClient affirment, contre un vrai serveur. */
@@ -74,6 +76,19 @@ class RestClientSlidesTest : PonyServerTest() {
         assertThat(api.findByName("rar")).isEqualTo(listOf(rarity))
         assertThat(api.update(5, PonyDto(name = "Pinkie Pie"))).isEqualTo(updated)
         assertThat(server.apiKeys.toList()).isEqualTo(listOf("s3cr3t", "s3cr3t"))
+    }
+
+    @Test
+    fun `body is nullable, requiredBody throws when there is no body`() {
+        val client = RestClient.create(baseUrl)
+        val nullable: PonyDto? = client.get().uri("/api/v1/empty/ponies/{id}", 1).retrieve().body()
+
+        assertThat(nullable).isNull()
+        val failure = runCatching {
+            val pony: PonyDto = client.get().uri("/api/v1/empty/ponies/{id}", 1).retrieve().requiredBody()
+            pony
+        }.exceptionOrNull()
+        assertThat(failure).isNotNull().isInstanceOf(NoSuchElementException::class)
     }
 
     @Test

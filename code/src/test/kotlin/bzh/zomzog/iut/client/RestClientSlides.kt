@@ -12,6 +12,7 @@ import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
+import org.springframework.web.client.requiredBody
 import org.springframework.web.client.support.RestClientAdapter
 import org.springframework.web.service.annotation.GetExchange
 import org.springframework.web.service.annotation.PostExchange
@@ -37,20 +38,20 @@ class PonyApiException(message: String?) : RuntimeException(message)
 
 /** Slide "RestClient : création et appels", étapes 1 et 2 : sans rien. */
 object RawCalls {
-    fun findByName(baseUrl: String, name: String): List<PonyDto>? = RestClient.create()
+    fun findByName(baseUrl: String, name: String): List<PonyDto> = RestClient.create()
         .get()
         .uri("$baseUrl/api/v1/ponies") { it.queryParam("name", name).build() }
         .header("X-API-KEY", "s3cr3t")
         .retrieve()
-        .body()
+        .requiredBody()
 
-    fun update(baseUrl: String, id: Long, pony: PonyDto): PonyDto? = RestClient.create()
+    fun update(baseUrl: String, id: Long, pony: PonyDto): PonyDto = RestClient.create()
         .put()
         .uri("$baseUrl/api/v1/ponies/{id}", id)
         .header("X-API-KEY", "s3cr3t")
         .body(pony)
         .retrieve()
-        .body()
+        .requiredBody()
 }
 
 /** Slide "bean", étape 1 : le client devient un bean, URL et header sont encore dans chaque appel. */
@@ -58,18 +59,18 @@ object ClientAsBean {
     fun ponyClient(): RestClient = RestClient.create()
 
     class PonyApi(private val client: RestClient, private val baseUrl: String) {
-        fun findByName(name: String): List<PonyDto>? = client.get()
+        fun findByName(name: String): List<PonyDto> = client.get()
             .uri("$baseUrl/api/v1/ponies") { it.queryParam("name", name).build() }
             .header("X-API-KEY", "s3cr3t")
             .retrieve()
-            .body()
+            .requiredBody()
 
-        fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
+        fun update(id: Long, pony: PonyDto): PonyDto = client.put()
             .uri("$baseUrl/api/v1/ponies/{id}", id)
             .header("X-API-KEY", "s3cr3t")
             .body(pony)
             .retrieve()
-            .body()
+            .requiredBody()
     }
 }
 
@@ -80,18 +81,18 @@ object BaseUrlInCommon {
         .build()
 
     class PonyApi(private val client: RestClient) {
-        fun findByName(name: String): List<PonyDto>? = client.get()
+        fun findByName(name: String): List<PonyDto> = client.get()
             .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
             .header("X-API-KEY", "s3cr3t")
             .retrieve()
-            .body()
+            .requiredBody()
 
-        fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
+        fun update(id: Long, pony: PonyDto): PonyDto = client.put()
             .uri("/api/v1/ponies/{id}", id)
             .header("X-API-KEY", "s3cr3t")
             .body(pony)
             .retrieve()
-            .body()
+            .requiredBody()
     }
 }
 
@@ -108,16 +109,16 @@ object HeaderInCommon {
         .build()
 
     class PonyApi(private val client: RestClient) {
-        fun findByName(name: String): List<PonyDto>? = client.get()
+        fun findByName(name: String): List<PonyDto> = client.get()
             .uri("/api/v1/ponies") { it.queryParam("name", name).build() }
             .retrieve()
-            .body()
+            .requiredBody()
 
-        fun update(id: Long, pony: PonyDto): PonyDto? = client.put()
+        fun update(id: Long, pony: PonyDto): PonyDto = client.put()
             .uri("/api/v1/ponies/{id}", id)
             .body(pony)
             .retrieve()
-            .body()
+            .requiredBody()
     }
 }
 

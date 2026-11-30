@@ -58,6 +58,10 @@ class PonyServer {
         return pony.copy(id = id)
     }
 
+    /** 200 sans corps. */
+    @GetMapping("/api/v1/empty/ponies/{id}")
+    fun empty(@PathVariable id: Long): ResponseEntity<Void> = ResponseEntity.ok().build()
+
     @GetMapping("/api/v1/unavailable/ponies/{id}")
     fun unavailable(@PathVariable id: Long): ResponseEntity<Any> =
         ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build()
