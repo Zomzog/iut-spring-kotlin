@@ -180,7 +180,7 @@ val ponies: List<PonyDto> = RestClient.create()
 RestClient.create()
   .put()
   .uri("http://localhost:8080/api/v1/ponies/{id}", id)
-  .retrieve()
+  .body(pony)
 ```
 ```kotlin {12}
 val ponies: List<PonyDto> = RestClient.create()
@@ -193,10 +193,25 @@ val ponies: List<PonyDto> = RestClient.create()
 RestClient.create()
   .put()
   .uri("http://localhost:8080/api/v1/ponies/{id}", id)
+  .body(pony)
+  .retrieve()
+```
+```kotlin {13}
+val ponies: List<PonyDto> = RestClient.create()
+  .get()
+  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
+  .header("X-API-KEY", "s3cr3t")
+  .retrieve()
+  .requiredBody()
+
+RestClient.create()
+  .put()
+  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
+  .body(pony)
   .retrieve()
   .requiredBody()
 ```
-```kotlin {8}
+```kotlin {8,11}
 val ponies: List<PonyDto> = RestClient.create()
   .get()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
@@ -207,24 +222,11 @@ val ponies: List<PonyDto> = RestClient.create()
 val updated = RestClient.create()
   .put()
   .uri("http://localhost:8080/api/v1/ponies/{id}", id)
+  .body(pony)
   .retrieve()
   .requiredBody()
 ```
-```kotlin {8}
-val ponies: List<PonyDto> = RestClient.create()
-  .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
-  .retrieve()
-  .requiredBody()
-
-val updated: PonyDto = RestClient.create()
-  .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
-  .retrieve()
-  .requiredBody()
-```
-```kotlin {11}
+```kotlin {8,11}
 val ponies: List<PonyDto> = RestClient.create()
   .get()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
@@ -479,7 +481,7 @@ Ensuite le query param, via l'UriBuilder : ?name=..., encodé pour nous. Puis la
 
 PUT :
 Même squelette, avec le path param dès l'URI : {id} dans le template, la valeur en paramètre, encodée pour nous.
-body(pony) avant retrieve() = le corps de la requête, requiredBody() après = celui de la réponse.
+body(pony) avant retrieve() = le corps de la requête (reste en surbrillance quand on type la val), requiredBody() après = celui de la réponse.
 toEntity<T>() à la place de requiredBody() donne aussi le statut et les headers.
 
 Bean :
