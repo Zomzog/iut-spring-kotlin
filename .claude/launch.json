@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "slides-c3",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "slides", "exec", "slidev", "c3.md", "--port", "3030"],
+      "port": 3030
+    }
+  ]
+}

@@ -457,6 +457,306 @@ class RelationSlidesTest {
         }
     }
 
+    // Partie Cascades : One-to-Many unidirectionnel, chaque save dans sa propre transaction comme un repository Spring
+
+    @Test
+    fun `uni without cascade a single save of a new user with a new contact fails`() {
+        sessionFactory(UniNoCascade.entities).use { factory ->
+            val user = UniNoCascade.UserEntity(null, "Discord")
+            user.contacts.add(UniNoCascade.ContactEntity(null, "0601020304"))
+
+            assertFailure {
+                factory.inTransaction { it.repository<UniNoCascade.UserRepository>().save(user) }
+            }
+        }
+    }
+
+    @Test
+    fun `uni without cascade saving the contact then the user works`() {
+        sessionFactory(UniNoCascade.entities).use { factory ->
+            val contact = factory.fromTransaction {
+                it.repository<UniNoCascade.ContactRepository>().save(UniNoCascade.ContactEntity(null, "0601020304"))
+            }
+            val user = UniNoCascade.UserEntity(null, "Discord")
+            user.contacts.add(contact)
+
+            factory.inTransaction { it.repository<UniNoCascade.UserRepository>().save(user) }
+
+            assertThat(factory.contactRows()).containsExactly("0601020304:${user.id}")
+        }
+    }
+
+    @Test
+    fun `uni with PERSIST a single save of a new user saves its contacts`() {
+        sessionFactory(UniPersist.entities).use { factory ->
+            val user = UniPersist.UserEntity(null, "Discord")
+            user.contacts.add(UniPersist.ContactEntity(null, "0601020304"))
+
+            factory.inTransaction { it.repository<UniPersist.UserRepository>().save(user) }
+
+            assertThat(factory.contactRows()).containsExactly("0601020304:${user.id}")
+        }
+    }
+
+    @Test
+    fun `uni with PERSIST alone save of an existing user inserts an empty contact`() {
+        sessionFactory(UniPersist.entities).use { factory ->
+            val user = factory.fromTransaction { it.repository<UniPersist.UserRepository>().save(UniPersist.UserEntity(null, "Discord")) }
+            user.contacts.add(UniPersist.ContactEntity(null, "0601020304"))
+
+            factory.inTransaction { it.repository<UniPersist.UserRepository>().save(user) }
+
+            assertThat(factory.contactRows()).containsExactly("null:${user.id}")
+        }
+    }
+
+    @Test
+    fun `uni with MERGE save of an existing user saves its new contacts`() {
+        sessionFactory(UniPersistMerge.entities).use { factory ->
+            val user = factory.fromTransaction {
+                it.repository<UniPersistMerge.UserRepository>().save(UniPersistMerge.UserEntity(null, "Discord"))
+            }
+            user.contacts.add(UniPersistMerge.ContactEntity(null, "0601020304"))
+
+            factory.inTransaction { it.repository<UniPersistMerge.UserRepository>().save(user) }
+
+            assertThat(factory.contactRows()).containsExactly("0601020304:${user.id}")
+        }
+    }
+
+    @Test
+    fun `uni without cascade deleting the user keeps its contacts unlinked`() {
+        sessionFactory(UniNoCascade.entities).use { factory ->
+            val contact = factory.fromTransaction {
+                it.repository<UniNoCascade.ContactRepository>().save(UniNoCascade.ContactEntity(null, "0601020304"))
+            }
+            val user = UniNoCascade.UserEntity(null, "Discord")
+            user.contacts.add(contact)
+            factory.inTransaction { it.repository<UniNoCascade.UserRepository>().save(user) }
+
+            factory.inTransaction { it.repository<UniNoCascade.UserRepository>().delete(user) }
+
+            assertThat(factory.userCount()).isEqualTo(0L)
+            assertThat(factory.contactRows()).containsExactly("0601020304:null")
+        }
+    }
+
+    @Test
+    fun `uni with REMOVE deleting the user deletes its contacts`() {
+        sessionFactory(UniRemove.entities).use { factory ->
+            val user = UniRemove.UserEntity(null, "Discord")
+            val contact = UniRemove.ContactEntity(null, "0601020304")
+            user.contacts.add(contact)
+            factory.inTransaction { session ->
+                session.persist(contact)
+                session.persist(user)
+            }
+
+            factory.inTransaction { it.repository<UniRemove.UserRepository>().delete(user) }
+
+            assertThat(factory.contactRows()).isEmpty()
+        }
+    }
+
+    @Test
+    fun `uni with ALL removing from the list then save keeps the contact unlinked`() {
+        sessionFactory(UniAll.entities).use { factory ->
+            val user = UniAll.UserEntity(null, "Discord")
+            user.contacts.add(UniAll.ContactEntity(null, "0601020304"))
+            user.contacts.add(UniAll.ContactEntity(null, "0602030405"))
+            factory.inTransaction { it.repository<UniAll.UserRepository>().save(user) }
+
+            user.contacts.removeIf { it.phoneNumber == "0601020304" }
+            factory.inTransaction { it.repository<UniAll.UserRepository>().save(user) }
+
+            assertThat(factory.contactRows()).containsExactly("0601020304:null", "0602030405:${user.id}")
+        }
+    }
+
+    @Test
+    fun `uni with orphanRemoval removing from the list then save deletes the contact`() {
+        sessionFactory(UniAllOrphan.entities).use { factory ->
+            val user = UniAllOrphan.UserEntity(null, "Discord")
+            user.contacts.add(UniAllOrphan.ContactEntity(null, "0601020304"))
+            user.contacts.add(UniAllOrphan.ContactEntity(null, "0602030405"))
+            factory.inTransaction { it.repository<UniAllOrphan.UserRepository>().save(user) }
+
+            user.contacts.removeIf { it.phoneNumber == "0601020304" }
+            factory.inTransaction { it.repository<UniAllOrphan.UserRepository>().save(user) }
+
+            assertThat(factory.contactRows()).containsExactly("0602030405:${user.id}")
+        }
+    }
+
+    @Test
+    fun `uni without cascade removing from the list then save keeps the contact unlinked`() {
+        sessionFactory(UniNoCascade.entities).use { factory ->
+            val contact = factory.fromTransaction {
+                it.repository<UniNoCascade.ContactRepository>().save(UniNoCascade.ContactEntity(null, "0601020304"))
+            }
+            val user = UniNoCascade.UserEntity(null, "Discord")
+            user.contacts.add(contact)
+            factory.inTransaction { it.repository<UniNoCascade.UserRepository>().save(user) }
+
+            user.contacts.removeIf { it.phoneNumber == "0601020304" }
+            factory.inTransaction { it.repository<UniNoCascade.UserRepository>().save(user) }
+
+            assertThat(factory.contactRows()).containsExactly("0601020304:null")
+        }
+    }
+
+    @Test
+    fun `uni with ALL deleting the user deletes its contacts`() {
+        sessionFactory(UniAll.entities).use { factory ->
+            val user = UniAll.UserEntity(null, "Discord")
+            user.contacts.add(UniAll.ContactEntity(null, "0601020304"))
+            factory.inTransaction { it.repository<UniAll.UserRepository>().save(user) }
+
+            factory.inTransaction { it.repository<UniAll.UserRepository>().delete(user) }
+
+            assertThat(factory.contactRows()).isEmpty()
+        }
+    }
+
+    @Test
+    fun `uni with orphanRemoval deleting the user deletes its contacts`() {
+        sessionFactory(UniAllOrphan.entities).use { factory ->
+            val user = UniAllOrphan.UserEntity(null, "Discord")
+            user.contacts.add(UniAllOrphan.ContactEntity(null, "0601020304"))
+            factory.inTransaction { it.repository<UniAllOrphan.UserRepository>().save(user) }
+
+            factory.inTransaction { it.repository<UniAllOrphan.UserRepository>().delete(user) }
+
+            assertThat(factory.contactRows()).isEmpty()
+        }
+    }
+
+    // Partie Cascades One-to-One : contact immuable, chaque save dans sa propre transaction
+
+    @Test
+    fun `one-to-one without cascade a single save of a new user with a new contact fails`() {
+        sessionFactory(OneToOneCascadeNone.entities).use { factory ->
+            val user = OneToOneCascadeNone.UserEntity(null, "Discord", OneToOneCascadeNone.ContactEntity(null, "0601020304"))
+
+            assertFailure {
+                factory.inTransaction { it.repository<OneToOneCascadeNone.UserRepository>().save(user) }
+            }
+        }
+    }
+
+    @Test
+    fun `one-to-one without cascade saving the contact then the user works`() {
+        sessionFactory(OneToOneCascadeNone.entities).use { factory ->
+            val contact = factory.fromTransaction {
+                it.repository<OneToOneCascadeNone.ContactRepository>().save(OneToOneCascadeNone.ContactEntity(null, "0601020304"))
+            }
+
+            factory.inTransaction {
+                it.repository<OneToOneCascadeNone.UserRepository>().save(OneToOneCascadeNone.UserEntity(null, "Discord", contact))
+            }
+
+            assertThat(factory.contactNumbers()).containsExactly("0601020304")
+        }
+    }
+
+    @Test
+    fun `one-to-one with PERSIST a single save of a new user saves its contact`() {
+        sessionFactory(OneToOneCascadePersist.entities).use { factory ->
+            val user = OneToOneCascadePersist.UserEntity(null, "Discord", OneToOneCascadePersist.ContactEntity(null, "0601020304"))
+
+            factory.inTransaction { it.repository<OneToOneCascadePersist.UserRepository>().save(user) }
+
+            assertThat(factory.contactNumbers()).containsExactly("0601020304")
+        }
+    }
+
+    @Test
+    fun `one-to-one with PERSIST alone save of an existing user inserts an empty contact`() {
+        sessionFactory(OneToOneCascadePersist.entities).use { factory ->
+            val saved = factory.fromTransaction {
+                it.repository<OneToOneCascadePersist.UserRepository>()
+                    .save(OneToOneCascadePersist.UserEntity(null, "Discord", OneToOneCascadePersist.ContactEntity(null, "0601020304")))
+            }
+
+            factory.inTransaction {
+                it.repository<OneToOneCascadePersist.UserRepository>()
+                    .save(OneToOneCascadePersist.UserEntity(saved.id, "Discord", OneToOneCascadePersist.ContactEntity(null, "0602030405")))
+            }
+
+            val emptyContacts = factory.fromTransaction { session ->
+                session.createNativeQuery("select count(*) from contact where phone_number is null", Long::class.javaObjectType).singleResult
+            }
+            assertThat(emptyContacts).isEqualTo(1L)
+        }
+    }
+
+    @Test
+    fun `one-to-one with PERSIST and MERGE save of an existing user saves its new contact`() {
+        sessionFactory(OneToOneCascadePersistMerge.entities).use { factory ->
+            val saved = factory.fromTransaction {
+                it.repository<OneToOneCascadePersistMerge.UserRepository>()
+                    .save(OneToOneCascadePersistMerge.UserEntity(null, "Discord", OneToOneCascadePersistMerge.ContactEntity(null, "0601020304")))
+            }
+
+            factory.inTransaction {
+                it.repository<OneToOneCascadePersistMerge.UserRepository>()
+                    .save(OneToOneCascadePersistMerge.UserEntity(saved.id, "Discord", OneToOneCascadePersistMerge.ContactEntity(null, "0602030405")))
+            }
+
+            assertThat(factory.contactNumbers()).containsExactlyInAnyOrder("0601020304", "0602030405")
+        }
+    }
+
+    @Test
+    fun `one-to-one with PERSIST and MERGE deleting the user keeps its contact`() {
+        sessionFactory(OneToOneCascadePersistMerge.entities).use { factory ->
+            factory.inTransaction {
+                it.repository<OneToOneCascadePersistMerge.UserRepository>()
+                    .save(OneToOneCascadePersistMerge.UserEntity(null, "Discord", OneToOneCascadePersistMerge.ContactEntity(null, "0601020304")))
+            }
+
+            factory.inTransaction { session ->
+                val found = session.find(OneToOneCascadePersistMerge.UserEntity::class.java, 1L)
+                session.repository<OneToOneCascadePersistMerge.UserRepository>().delete(found)
+            }
+
+            assertThat(factory.userCount()).isEqualTo(0L)
+            assertThat(factory.contactNumbers()).containsExactly("0601020304")
+        }
+    }
+
+    @Test
+    fun `one-to-one with REMOVE deleting the user deletes its contact`() {
+        sessionFactory(OneToOneCascadePersistMergeRemove.entities).use { factory ->
+            factory.inTransaction {
+                it.repository<OneToOneCascadePersistMergeRemove.UserRepository>()
+                    .save(OneToOneCascadePersistMergeRemove.UserEntity(null, "Discord", OneToOneCascadePersistMergeRemove.ContactEntity(null, "0601020304")))
+            }
+
+            factory.inTransaction { session ->
+                val found = session.find(OneToOneCascadePersistMergeRemove.UserEntity::class.java, 1L)
+                session.repository<OneToOneCascadePersistMergeRemove.UserRepository>().delete(found)
+            }
+
+            assertThat(factory.userCount()).isEqualTo(0L)
+            assertThat(factory.contactNumbers()).isEmpty()
+        }
+    }
+
+    private fun SessionFactory.contactNumbers(): List<String> = fromTransaction { session ->
+        session.createNativeQuery("select phone_number from contact", String::class.java).list()
+    }
+
+    private fun SessionFactory.contactRows(): List<String> = fromTransaction { session ->
+        @Suppress("UNCHECKED_CAST")
+        (session.createNativeQuery("select phone_number, user_id from contact order by id").list() as List<Array<Any?>>)
+            .map { "${it[0]}:${it[1]}" }
+    }
+
+    private fun SessionFactory.userCount(): Long = fromTransaction { session ->
+        session.createNativeQuery("select count(*) from users", Long::class.javaObjectType).singleResult
+    }
+
     private inline fun <reified R : Repository<*, *>> Session.repository(): R =
         JpaRepositoryFactory(this).getRepository(R::class.java)
 

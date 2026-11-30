@@ -22,9 +22,9 @@ flowchart TD
 <!--
 Si on se place dans le cas d'une requête HTTP.
 
-Si on reprend une version simplifié du traitement d'une requête.
+Si on reprend une version simplifiée du traitement d'une requête.
 
-Le client passe par le DispatcherServlet pour aller sur mon controlleur
+Le client passe par le DispatcherServlet pour aller sur mon contrôleur
 -->
 
 ---
@@ -107,7 +107,7 @@ Un wrapper qui contient la réponse
 
 FilterChain qui contient la liste des filtres et permet d'appeler le suivant.
 
-On appel le suivant en appelant le doFilter où on donne la requête et la réponse
+On appelle le suivant en appelant le doFilter où on donne la requête et la réponse
 -->
 
 <!--
@@ -140,7 +140,7 @@ class LoggerHttpFilter : HttpFilter() {
 
 <!--
 Il existe des filtres plus spécialisés,
-par example le HttpFilter,
+par exemple le HttpFilter,
 derrière c'est un filtre classique,
 mais il fait pour vous la validation et le cast en HttpServlet*
 -->
@@ -166,7 +166,7 @@ fun filterA(filter: FilterA): FilterRegistrationBean<FilterA> {
 Il faut créer un bean FilterRegistrationBean pour l'ajouter
 
 On peut ajouter des conditions au filtre,
-ici je le limite aux URL /api et je lui met un ordre.
+ici je le limite aux URL /api et je lui mets un ordre.
 
 L'ordre n'est pas strict, il sera après les 0, avant les 2.
 Mais sans priorité particulière sur les autres 1.

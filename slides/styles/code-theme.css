@@ -1,0 +1,31 @@
+/*
+ * Couleurs du code (blocs et inline) pour les deux thèmes.
+ * Slidev ajoute la classe `dark` sur <html> : on ne redéfinit que des variables,
+ * les slides n'ont donc pas de CSS propre à écrire.
+ */
+:root {
+  --slidev-code-background: #f6f8fa;
+  --slidev-code-foreground: #24292f;
+  --slidev-code-tab-divider: #d0d7de;
+  --slidev-code-tab-text-color: #57606a;
+  --slidev-code-tab-active-text-color: #24292f;
+  --inline-code-background: rgba(175, 184, 193, 0.2);
+}
+
+html.dark {
+  --slidev-code-background: #22272e;
+  --slidev-code-foreground: #adbac7;
+  --slidev-code-tab-divider: #444c56;
+  --slidev-code-tab-text-color: #768390;
+  --slidev-code-tab-active-text-color: #adbac7;
+  --inline-code-background: rgba(110, 118, 129, 0.4);
+}
+
+/* Code inline (hors blocs) */
+:not(pre) > code {
+  background: var(--inline-code-background);
+  color: inherit;
+  padding: 0 0.3em;
+  border-radius: 0.25em;
+  font-size: 0.85em;
+}

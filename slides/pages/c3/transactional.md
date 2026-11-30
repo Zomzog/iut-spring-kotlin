@@ -119,7 +119,7 @@ fun update() {
 
 <div v-click.at="1">
 
-Le transactionalManager est un bean créé par la dépendance Spring Data JPA
+Le transactionManager est un bean créé par la dépendance Spring Data JPA
 
 </div>
 
@@ -143,18 +143,13 @@ pseudo code équivalent
 
 ```kotlin
 fun transactionalUpdate() {
-  val rollback = false
-  val transactionId = startDbTransaction()
+  val transaction = transactionManager.getTransaction()
   try {
       update()
+      transactionManager.commit(transaction)
   } catch (e: RuntimeException) {
-      rollback = true
+      transactionManager.rollback(transaction)
   }
-  
-  if (rollback)
-      rollback(transactionId)
-  else
-      commit(transactionId)
 }
 ```
 
@@ -165,47 +160,32 @@ layout: full
 class: text-left
 ---
 
-## personnalisation de @Transactional
+## @Modifying
+
+**Sans** `@Modifying`
+
+```kotlin
+@Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
+fun addBalance(id: Long, amount: Long): Int
+```
 
 <div v-click>
 
-**transactionManager**: Le nom du bean de transactionManager
-
-Requis quand il y en a au moins deux (ex: Kafka + Datasource)
+`InvalidDataAccessApiUsageException` : la requête est exécutée comme un `SELECT`
 
 </div>
 
 <div v-click>
 
-**rollbackFor** et **noRollbackFor**:
-Spécifie les exceptions qui ne doivent ou non entraîner de rollback.
+**Avec** `@Modifying`
 
-</div>
+```kotlin
+@Modifying
+@Query("update Account a set a.balance = a.balance + :amount where a.id = :id")
+fun addBalance(id: Long, amount: Long): Int
+```
 
-<div v-click>
-
-**timeout** : Définit un délai d'attente pour la transaction.
-Le rollback est effectué si la transaction a dépassé ce délai,
-mais ne stoppe pas l'exécution en cours.
-
-</div>
-
-<div v-click>
-
-**propagation** : Définit le comportement de la transaction vis à vis d'un appel à une autre méthode annotée
-
-- REQUIRED (par défaut) : Utilise la transaction existante ou en crée une nouvelle si aucune n'existe
-- NESTED : Crée une sous-transaction (savepoint)
-
-</div>
-
-<div v-click>
-
-**isolation** : Isolation de la transaction des autres transactions (pas des sous transactions)
-
-- DEFAULT: Utilise le niveau d'isolation par défaut de la base de données
-- READ_UNCOMMITTED: Permet de lire les données non validées (dirty read)
-- READ_COMMITTED: Permet de lire uniquement les données validées
+La requête est exécutée comme un `UPDATE` et renvoie le nombre de lignes modifiées
 
 </div>
 
@@ -214,119 +194,33 @@ layout: full
 class: text-left
 ---
 
-Exemple de personnalisation :
+## Écrire en base
 
-```java
-@Transactional(transactionManager = "transactionManager",
-               timeout = 30,
-               propagation = Propagation.REQUIRED,
-               isolation = Isolation.DEFAULT)
-fun updateData() {
-    // Logic to update data
-}
-```
+Toute modification de la base doit être dans une transaction.
 
----
-layout: full
-class: text-left
----
+**Sans** `@Transactional`
 
-## Transaction chain
-
-````md magic-move
 ```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
+fun credit() = accountRepository.addBalance(1, 10)
 ```
+
+`InvalidDataAccessApiUsageException` : pas de transaction active
+
+<div v-click>
+
+**Avec** `@Transactional`
+
 ```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
-
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-}
+@Transactional
+fun credit() = accountRepository.addBalance(1, 10)
 ```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
 
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-  }
-}
-```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO()
-  }
-}
+L'écriture est exécutée dans la transaction
 
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-    db.save()
-    kafka.publish()
-    doSomething()
-  }
-}
-```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO() // <-- kafkaTransaction dans une dbTransaction
-  }
-}
+</div>
+<div v-click>
 
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-    db.save()
-    kafka.publish()
-    doSomething()
-  }
-}
-```
-```kotlin
-class KafkaService {
-  @Transactional("kafkaTransaction")
-  fun publish() = {
-    TODO() // <-- kafkaTransaction dans une dbTransaction
-  }
-}
-
-class AnotherService(val db: DBService, val kafka: KafkaService) {
-  @Transactional("dbTransaction")
-  fun saveAndPublish() {
-    db.save()
-    kafka.publish()
-    doSomething() // <-- une erreur ici ne rollback pas kafka, c'est trop tard
-  }
-}
-```
-````
-
-<div v-click.at="5">
-
-On peut encapsuler les transactions
-
-Une erreur dans une sous-transaction rollback la parent.
-
-Une erreur dans la parent ne rollback pas une sous transaction
+Exception : `save()` ouvre sa propre transaction, car `SimpleJpaRepository` est annoté `@Transactional`.
 
 </div>
 
@@ -381,6 +275,14 @@ class: text-left
 ## Hibernate & Transaction
 
 ```kotlin
+data class User (
+  @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+  var wishes: MutableList<Product> = mutableListOf(),
+)
+```
+
+````md magic-move
+```kotlin
 class MyRepo(jpa: UserJpa) {
   @Transactional
   fun findUser() = jpa.findOne()
@@ -393,19 +295,6 @@ class MyService(myRepo: MyRepo) {
   }
 }
 ```
-
-  Failure: failed to lazily initialize a collection of role: Users.wishes: could not initialize proxy - no Session
-
-Il y a une exception car la transaction est finie,
-donc hibernate ne peut plus relancer des requêtes pour récupérer les données.
-
----
-layout: full
-class: text-left
----
-
-## Hibernate & Transaction
-
 ```kotlin
 class MyRepo(jpa: UserJpa) {
   fun findUser() = jpa.findOne()
@@ -419,6 +308,18 @@ class MyService(myRepo: MyRepo) {
   }
 }
 ```
+````
+
+<div v-click.hide="1">
+
+  Failure: failed to lazily initialize a collection of role: Users.wishes: could not initialize proxy - no Session
+
+Il y a une exception car la session Hibernate (EntityManager) est fermée,
+donc hibernate ne peut plus relancer des requêtes pour récupérer les données.
+
+(Uniquement si `open-in-view=false` ou hors requête HTTP : test, `@Scheduled`...)
+
+</div>
 
 ---
 layout: full
@@ -434,12 +335,12 @@ Permet de gérer les transactions de manière déclarative et de garantir le rol
 Spring garantit le rollback par défaut pour les exceptions non vérifiées.
 Utilisez `rollbackFor` pour les exceptions vérifiées.
 
-### Spring jpa transaction
+### Spring JPA Open Session In View
 
-Par défaut,
-Spring ouvre une transaction à chaque requête HTTP s'il y a la dépendance JPA
+Par défaut, Spring garde une session Hibernate (EntityManager) ouverte pendant toute la requête HTTP.
+Ce n'est **pas** une transaction : le lazy loading hors `@Transactional` s'exécute en auto-commit.
 
-Ça peut-être désactivé avec la propriété `spring.jpa.open-in-view=false`
+Désactivable avec `spring.jpa.open-in-view=false` (recommandé : Spring affiche un warning au démarrage s'il n'est pas configuré explicitement).
 
 ---
 layout: full
@@ -454,10 +355,10 @@ Utile quand on est sûr de toujours avoir besoin des données associées.
 
 Peut entraîner des surcharges inutiles si les données associées sont volumineuses ou rarement utilisées.
 
-La transaction peut être coupée après la récupération initiale.
+La session peut être fermée après la récupération initiale.
 
 ### FetchType.LAZY
 
 Utile pour optimiser les performances en ne chargeant les données associées que lorsque nécessaire.
 
-Peut entraîner des exceptions si la transaction est fermée avant l'accès aux données associées.
+Peut entraîner des exceptions si la session est fermée avant l'accès aux données associées.

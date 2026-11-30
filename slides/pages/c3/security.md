@@ -23,7 +23,7 @@ class: text-left
 
 ## Authentication
 
-**Qui suis-je?**
+**Qui suis-je ?**
 
 ```mermaid
 flowchart TD
@@ -39,9 +39,9 @@ class: text-left
 
 ## Authorization
 
-**Que puis-je faire?**
-Read ? Write ? Admin ? Publish?
-Toujours après l'authentication
+**Que puis-je faire ?**
+Read ? Write ? Admin ? Publish ?
+Toujours après l'authentification
 
 <v-click>
 
@@ -54,7 +54,7 @@ Ensemble de droits sur l'application
 
 ## User
 
-Information de base sur l'utilisateur connecté (login, role...)
+Information de base sur l'utilisateur connecté (login, rôle...)
 
 </v-click>
 <v-click>
@@ -189,13 +189,13 @@ class: text-left
 formLogin { }
 ```
 
-Cette partie ajoute une JSP pour pouvoir s'authentifier par formulaire `/login` && `/logout`
+Cette partie ajoute une page HTML générée pour pouvoir s'authentifier par formulaire `/login` && `/logout`
 
 <img src="/login.png" alt="reactive" class="full-w"/>
 
 <!--
 FormLogin permet de se connecter via un formulaire,
-de base un formulaire est généré par spring security a l'adresse `/login`.
+de base un formulaire est généré par spring security à l'adresse `/login`.
 Spring fournit aussi un endpoint `/logout`.
 
 La session est gérée par un cookie `JSESSIONID`.
@@ -280,12 +280,12 @@ fun authorize(pattern: String,
 ```
 
 <!--
-Cette partie de la configuration permet de definir les droits d'accès.
+Cette partie de la configuration permet de définir les droits d'accès.
 On peut les donner par pattern ou pour toutes les requêtes.
 
 On peut enlever la sécurité pour certaines requêtes (permitAll),
 juste être authentifié (authenticated),
-ou définir des droits spécifiques par role, ip...)
+ou définir des droits spécifiques par rôle, IP...
 -->
 
 ---
@@ -314,7 +314,7 @@ fun myMethod() ...
 </v-click>
 <!--
 Une alternative à la gestion MVC par path,
-la gestion par PreAuthorize sur les methodes
+la gestion par PreAuthorize sur les méthodes
 -->
 
 ---
@@ -346,10 +346,10 @@ layout: full
 class: text-left
 ---
 
-## In Memory User Detail Manager
+## InMemoryUserDetailsManager
 
 Version utile pour les tests.
-A chaque redémarrage de l'application il faut refaire les utilisateurs.
+À chaque redémarrage de l'application il faut recréer les utilisateurs.
 
 ```kotlin
 @Configuration
@@ -388,7 +388,7 @@ layout: full
 class: text-left
 ---
 
-## Jdbc User Detail
+## JdbcUserDetailsManager
 
 Version prod avec stockage en base de données
 
@@ -418,7 +418,7 @@ layout: full
 class: text-left
 ---
 
-## Jdbc User Detail
+## JdbcUserDetailsManager
 
 Le format requis de la base par Spring
 
@@ -440,7 +440,7 @@ CREATE UNIQUE INDEX ix_auth_username ON AUTHORITIES (username, authority);
 
 <!--
 Un autre moyen très similaire,
-avec un stockage en base de donnée
+avec un stockage en base de données
 -->
 
 ---
