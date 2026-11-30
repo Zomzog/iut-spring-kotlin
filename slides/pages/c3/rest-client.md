@@ -71,7 +71,7 @@ class: text-left
 
 ## RestClient : création et appels
 
-<div :class="{ duplicated: [21, 24, 27].includes($clicks) }">
+<div :class="{ duplicated: [20, 23, 26].includes($clicks) }">
 
 ````md magic-move
 ```kotlin
@@ -167,7 +167,7 @@ val ponies: List<PonyDto> = RestClient.create()
 
 RestClient.create()
   .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}")
+  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
 ```
 ```kotlin {11}
 val ponies: List<PonyDto> = RestClient.create()
@@ -179,7 +179,7 @@ val ponies: List<PonyDto> = RestClient.create()
 
 RestClient.create()
   .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}")
+  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
   .retrieve()
 ```
 ```kotlin {12}
@@ -192,7 +192,7 @@ val ponies: List<PonyDto> = RestClient.create()
 
 RestClient.create()
   .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}")
+  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
   .retrieve()
   .requiredBody()
 ```
@@ -206,25 +206,11 @@ val ponies: List<PonyDto> = RestClient.create()
 
 val updated = RestClient.create()
   .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}")
+  .uri("http://localhost:8080/api/v1/ponies/{id}", id)
   .retrieve()
   .requiredBody()
 ```
 ```kotlin {8}
-val ponies: List<PonyDto> = RestClient.create()
-  .get()
-  .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
-  .header("X-API-KEY", "s3cr3t")
-  .retrieve()
-  .requiredBody()
-
-val updated: PonyDto = RestClient.create()
-  .put()
-  .uri("http://localhost:8080/api/v1/ponies/{id}")
-  .retrieve()
-  .requiredBody()
-```
-```kotlin {10}
 val ponies: List<PonyDto> = RestClient.create()
   .get()
   .uri("http://localhost:8080/api/v1/ponies") { it.queryParam("name", name).build() }
@@ -492,7 +478,7 @@ body() renvoie un type nullable (null si pas de corps).
 Ensuite le query param, via l'UriBuilder : ?name=..., encodé pour nous. Puis la clé d'API en header.
 
 PUT :
-Même squelette. Puis le path param : {id} dans le template, la valeur en paramètre, encodée pour nous.
+Même squelette, avec le path param dès l'URI : {id} dans le template, la valeur en paramètre, encodée pour nous.
 body(pony) avant retrieve() = le corps de la requête, requiredBody() après = celui de la réponse.
 toEntity<T>() à la place de requiredBody() donne aussi le statut et les headers.
 
