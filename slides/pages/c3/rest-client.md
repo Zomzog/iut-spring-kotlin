@@ -1099,11 +1099,25 @@ val pony: PonyDto? = client.get()
   .bodyToMono<PonyDto>()
   .block() // on sort du réactif : le thread attend
 ```
+```kotlin
+val created: PonyDto? = client.post()
+  .uri("/api/v1/ponies")
+  .bodyValue(pony) // l'objet à envoyer, converti en JSON
+  .retrieve()
+  .bodyToMono<PonyDto>()
+  .block()
+```
 ````
 
 <v-click at="1">
 
 Dans une application Spring MVC, `.block()` est l'usage classique
+
+</v-click>
+
+<v-click at="2">
+
+Pour envoyer un objet déjà construit : `bodyValue(...)`
 
 </v-click>
 

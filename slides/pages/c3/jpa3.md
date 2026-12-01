@@ -564,6 +564,7 @@ Un utilisateur peut appartenir à plusieurs groupes, un groupe peut contenir plu
 ---
 layout: full
 class: text-left
+routeAlias: test-jpa
 ---
 
 ## Test Jpa

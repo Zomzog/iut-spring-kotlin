@@ -117,6 +117,7 @@ after all
 ---
 layout: full
 class: text-left
+routeAlias: integration-test
 ---
 
 ## Tests d'intégration
