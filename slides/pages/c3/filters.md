@@ -52,6 +52,7 @@ On peut enchainer des filtres.
 ---
 layout: full
 class: text-left
+routeAlias: filter
 ---
 
 ## Filter
@@ -121,6 +122,7 @@ les modifications peuvent être écrasées par les filtres suivants.
 ---
 layout: full
 class: text-left
+routeAlias: http-filter
 ---
 
 ## HttpFilter
@@ -148,6 +150,7 @@ mais il fait pour vous la validation et le cast en HttpServlet*
 ---
 layout: full
 class: text-left
+routeAlias: filter-registration
 ---
 
 ## Ajouter le filtre

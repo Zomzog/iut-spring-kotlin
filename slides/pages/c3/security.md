@@ -68,6 +68,7 @@ API Spring pour faire la phase d'authentification
 ---
 layout: full
 class: text-left
+routeAlias: security-dependencies
 ---
 
 ## Dépendances
@@ -93,6 +94,7 @@ donc tout répond un 401.
 ---
 layout: full
 class: text-left
+routeAlias: security-filter-chain
 ---
 
 ## Enable Web Security
@@ -204,6 +206,7 @@ La session est gérée par un cookie `JSESSIONID`.
 ---
 layout: full
 class: text-left
+routeAlias: http-basic
 ---
 
 ## Http Basic
@@ -231,6 +234,7 @@ Pour Basic on fournit un login et un mot de passe encodé en base64 dans le head
 ---
 layout: full
 class: text-left
+routeAlias: csrf
 ---
 
 ## Autres
@@ -256,6 +260,7 @@ On peut configurer ou supprimer des sécurités comme le CSRF ou le CORS
 ---
 layout: full
 class: text-left
+routeAlias: authorize-http-requests
 ---
 
 ## authorizeHttpRequests
@@ -320,6 +325,7 @@ la gestion par PreAuthorize sur les methodes
 ---
 layout: full
 class: text-left
+routeAlias: password-encoder
 ---
 
 ## Password Encoder
@@ -344,6 +350,7 @@ on ne stocke jamais un mot de passe en clair.
 ---
 layout: full
 class: text-left
+routeAlias: in-memory-user
 ---
 
 ## In Memory User Detail Manager
@@ -386,6 +393,7 @@ C'est l'authentification.
 ---
 layout: full
 class: text-left
+routeAlias: jdbc-user
 ---
 
 ## Jdbc User Detail
@@ -446,6 +454,7 @@ avec un stockage en base de donnée
 ---
 layout: full
 class: text-left
+routeAlias: get-user
 ---
 
 ## Récupération du User
@@ -531,6 +540,7 @@ fun `admin without auth`() {
 ---
 layout: full
 class: text-left
+routeAlias: with-mock-user
 ---
 
 ## WithMockUser
