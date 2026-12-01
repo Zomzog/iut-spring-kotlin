@@ -314,8 +314,10 @@ class MyService(myRepo: MyRepo) {
 
   Failure: failed to lazily initialize a collection of role: Users.wishes: could not initialize proxy - no Session
 
-Il y a une exception car la transaction est finie,
+Il y a une exception car la session Hibernate (EntityManager) est fermée,
 donc hibernate ne peut plus relancer des requêtes pour récupérer les données.
+
+(Uniquement si `open-in-view=false` ou hors requête HTTP : test, `@Scheduled`...)
 
 </div>
 
@@ -333,12 +335,12 @@ Permet de gérer les transactions de manière déclarative et de garantir le rol
 Spring garantit le rollback par défaut pour les exceptions non vérifiées.
 Utilisez `rollbackFor` pour les exceptions vérifiées.
 
-### Spring jpa transaction
+### Spring JPA Open Session In View
 
-Par défaut,
-Spring ouvre une transaction à chaque requête HTTP s'il y a la dépendance JPA
+Par défaut, Spring garde une session Hibernate (EntityManager) ouverte pendant toute la requête HTTP.
+Ce n'est **pas** une transaction : le lazy loading hors `@Transactional` s'exécute en auto-commit.
 
-Ça peut-être désactivé avec la propriété `spring.jpa.open-in-view=false`
+Désactivable avec `spring.jpa.open-in-view=false` (recommandé : Spring affiche un warning au démarrage s'il n'est pas configuré explicitement).
 
 ---
 layout: full
@@ -353,10 +355,10 @@ Utile quand on est sûr de toujours avoir besoin des données associées.
 
 Peut entraîner des surcharges inutiles si les données associées sont volumineuses ou rarement utilisées.
 
-La transaction peut être coupée après la récupération initiale.
+La session peut être fermée après la récupération initiale.
 
 ### FetchType.LAZY
 
 Utile pour optimiser les performances en ne chargeant les données associées que lorsque nécessaire.
 
-Peut entraîner des exceptions si la transaction est fermée avant l'accès aux données associées.
+Peut entraîner des exceptions si la session est fermée avant l'accès aux données associées.
