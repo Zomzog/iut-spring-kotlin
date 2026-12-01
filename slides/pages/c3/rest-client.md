@@ -874,6 +874,7 @@ Retry autour du client avec `RetryTemplate`
 layout: full
 class: text-left
 routeAlias: http-interface
+routeAlias: http-interface-bean
 ---
 
 ## Http Interface
