@@ -2,6 +2,7 @@
     "name": "no-name",
     "type": "module",
     "private": true,
+    "packageManager": "pnpm@12.23.0",
     "scripts": {
         "dev:c1": "slidev c1.md --open",
         "dev:c2": "slidev c2.md --open",
@@ -11,14 +12,14 @@
         "build": "for c in c1 c2 c3 c4 c42; do slidev build $c.md --base \"${BASE:-/}$c/\" --out dist/$c || exit 1; done && cp pages/index.html dist/"
     },
     "dependencies": {
-        "@slidev/cli": "^53.0.0",
+        "@slidev/cli": "^53.1.0",
         "@slidev/theme-default": "latest",
         "@slidev/theme-seriph": "latest",
         "@types/seedrandom": "^3.0.8",
         "seedrandom": "^3.0.5",
-        "vue": "^3.5.33"
+        "vue": "^3.5.46"
     },
     "devDependencies": {
-        "playwright-chromium": "^1.55.1"
+        "playwright-chromium": "^1.65.1"
     }
 }
