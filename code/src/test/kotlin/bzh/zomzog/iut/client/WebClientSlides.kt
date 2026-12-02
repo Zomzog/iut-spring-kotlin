@@ -37,6 +37,14 @@ class WebCalls(private val client: WebClient) {
         .retrieve()
         .bodyToMono<PonyDto>()
         .block() // on sort du réactif : le thread attend
+
+    /** Même slide, dernière étape : un POST avec un objet déjà construit. */
+    fun create(pony: PonyDto): PonyDto? = client.post()
+        .uri("/api/v1/ponies")
+        .bodyValue(pony) // l'objet à envoyer, converti en JSON
+        .retrieve()
+        .bodyToMono<PonyDto>()
+        .block()
 }
 
 /** Slide "WebClient : erreurs" (même règle que RestClient : le premier onStatus qui correspond gagne). */

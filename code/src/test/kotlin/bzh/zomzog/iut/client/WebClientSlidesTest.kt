@@ -43,6 +43,11 @@ class WebClientSlidesTest : PonyServerTest() {
     }
 
     @Test
+    fun `bodyValue sends the object as the body of a POST`() {
+        assertThat(WebCalls(client()).create(PonyDto(name = "Rarity"))).isEqualTo(PonyDto(2, "Rarity"))
+    }
+
+    @Test
     fun `retrieve throws a WebClientResponseException`() {
         assertFailure { WebCalls(client()).findById(42) }
             .isInstanceOf(WebClientResponseException.NotFound::class)

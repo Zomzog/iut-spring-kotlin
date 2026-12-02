@@ -155,6 +155,7 @@ layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
 transition: fade
+routeAlias: one-to-one-uni
 ---
 
 ::title::
@@ -511,6 +512,7 @@ layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
 transition: fade
+routeAlias: one-to-many-uni
 ---
 
 ::title::
@@ -895,6 +897,7 @@ layout: TwoColumnsTitle
 class: text-left
 glowSeed: 1144
 transition: fade
+routeAlias: many-to-many
 ---
 
 ::title::
@@ -1211,6 +1214,7 @@ Comme pour les autres, seul le propriétaire est enregistré : ajouter un user �
 layout: TwoColumnsTitle
 class: text-left
 transition: fade
+routeAlias: cascades
 ---
 
 ::title::

@@ -67,6 +67,7 @@ spring-boot-starter-restclient et spring-boot-starter-webclient.
 ---
 layout: full
 class: text-left
+routeAlias: rest-client-calls
 ---
 
 ## RestClient : création et appels
@@ -496,6 +497,7 @@ Enfin on injecte le builder de Spring Boot au lieu de RestClient.builder().
 ---
 layout: full
 class: text-left
+routeAlias: rest-client-builder
 ---
 
 ## RestClient : le builder préconfiguré
@@ -532,6 +534,7 @@ layout: cover
 ---
 layout: TwoColumnsTitle
 class: text-left
+routeAlias: rest-client-errors
 ---
 
 ::title::
@@ -636,6 +639,7 @@ le corps de l'erreur est désérialisé comme un corps normal.
 ---
 layout: full
 class: text-left
+routeAlias: rest-client-on-status
 ---
 
 ## Gestion d'erreur : onStatus
@@ -723,6 +727,7 @@ layout: cover
 ---
 layout: full
 class: text-left
+routeAlias: rest-client-timeout
 ---
 
 ## RestClient : timeout
@@ -798,6 +803,7 @@ mutate() repart de la configuration du client : URL, headers, gestion d'erreur.
 ---
 layout: full
 class: text-left
+routeAlias: rest-client-retry
 ---
 
 ## RestClient : retry
@@ -867,6 +873,8 @@ Retry autour du client avec `RetryTemplate`
 ---
 layout: full
 class: text-left
+routeAlias: http-interface
+routeAlias: http-interface-bean
 ---
 
 ## Http Interface
@@ -955,6 +963,7 @@ interface MyService {
 ---
 layout: full
 class: text-left
+routeAlias: import-http-services
 ---
 
 ## Http Interface : @ImportHttpServices
@@ -1051,6 +1060,7 @@ et au passage en a profité pour moderniser l'API.
 ---
 layout: full
 class: text-left
+routeAlias: web-client-create
 ---
 
 ## WebClient : création
@@ -1070,6 +1080,7 @@ Même principe que RestClient : un `WebClient.Builder` préconfiguré par Spring
 ---
 layout: full
 class: text-left
+routeAlias: web-client-call
 ---
 
 ## WebClient : appel
@@ -1088,11 +1099,25 @@ val pony: PonyDto? = client.get()
   .bodyToMono<PonyDto>()
   .block() // on sort du réactif : le thread attend
 ```
+```kotlin
+val created: PonyDto? = client.post()
+  .uri("/api/v1/ponies")
+  .bodyValue(pony) // l'objet à envoyer, converti en JSON
+  .retrieve()
+  .bodyToMono<PonyDto>()
+  .block()
+```
 ````
 
 <v-click at="1">
 
 Dans une application Spring MVC, `.block()` est l'usage classique
+
+</v-click>
+
+<v-click at="2">
+
+Pour envoyer un objet déjà construit : `bodyValue(...)`
 
 </v-click>
 
@@ -1106,6 +1131,7 @@ C'est ce que vous verrez dans la plupart des projets écrits entre 2017 et 2023.
 ---
 layout: full
 class: text-left
+routeAlias: web-client-errors
 ---
 
 ## WebClient : erreurs
@@ -1135,6 +1161,7 @@ Différence avec RestClient : on ne lève pas l'exception, on renvoie un Mono.er
 ---
 layout: full
 class: text-left
+routeAlias: web-client-resilience
 ---
 
 ## WebClient : timeout et retry
