@@ -258,10 +258,6 @@
       @keyframes blink {
         50% { opacity: 0; }
       }
-      @keyframes wiggle {
-        0%, 100% { transform: rotate(-1.2deg) scale(1); }
-        50% { transform: rotate(1.2deg) scale(1.02); }
-      }
       @keyframes scroll {
         from { transform: translateX(100%); }
         to { transform: translateX(-100%); }
@@ -280,12 +276,10 @@
         border: 6px ridge gold;
         border-radius: 12px;
         box-shadow: 0 0 0 4px #ff0, 0 0 30px 6px #ff00cc, 8px 8px 0 #000;
-        animation: wiggle 2s ease-in-out infinite;
         overflow: hidden;
       }
 
       .project:hover {
-        animation-duration: 0.3s;
         filter: saturate(1.5);
       }
 
@@ -370,7 +364,7 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .project, .project .title, .project .cta .new, .project .ticker span {
+        .project .title, .project .cta .new, .project .ticker span {
           animation: none;
         }
       }
