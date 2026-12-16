@@ -247,6 +247,134 @@
         border-color: var(--text);
       }
 
+
+      /* ─────────────────────────────────────────
+         Kitsch project banner
+         ───────────────────────────────────────── */
+
+      @keyframes rainbow {
+        to { background-position: 200% 0; }
+      }
+      @keyframes blink {
+        50% { opacity: 0; }
+      }
+      @keyframes wiggle {
+        0%, 100% { transform: rotate(-1.2deg) scale(1); }
+        50% { transform: rotate(1.2deg) scale(1.02); }
+      }
+      @keyframes scroll {
+        from { transform: translateX(100%); }
+        to { transform: translateX(-100%); }
+      }
+
+      .project {
+        display: block;
+        position: relative;
+        margin: 0 0 3rem;
+        padding: 1.5rem 1rem 1.25rem;
+        text-align: center;
+        text-decoration: none;
+        color: #fff;
+        font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive;
+        background: repeating-linear-gradient(45deg, #ff00cc 0 14px, #3333ff 14px 28px);
+        border: 6px ridge gold;
+        border-radius: 12px;
+        box-shadow: 0 0 0 4px #ff0, 0 0 30px 6px #ff00cc, 8px 8px 0 #000;
+        animation: wiggle 2s ease-in-out infinite;
+        overflow: hidden;
+      }
+
+      .project:hover {
+        animation-duration: 0.3s;
+        filter: saturate(1.5);
+      }
+
+      .project .construction {
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        color: #000;
+        background: repeating-linear-gradient(-45deg, #F0E442 0 12px, #111 12px 24px);
+        margin: -1.5rem -1rem 1rem;
+        padding: 0.3rem 0;
+      }
+
+      .project .construction span {
+        background: #F0E442;
+        padding: 0 0.6rem;
+      }
+
+      .project .title {
+        display: block;
+        margin: 0.25rem 0;
+        font-size: clamp(1.5rem, 4.5vw, 2.8rem);
+        font-weight: 900;
+        text-transform: uppercase;
+        background: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #00ff66, #00ccff, #9933ff, #ff0000);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-stroke: 1.5px #000;
+        paint-order: stroke fill;
+        animation: rainbow 3s linear infinite;
+        filter: drop-shadow(3px 3px 0 #000);
+      }
+
+      .project .cta {
+        display: inline-block;
+        margin-top: 0.75rem;
+        padding: 0.5rem 1.5rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #F0E442;
+        background: #000;
+        border: 3px outset #c0c0c0;
+        font-family: 'Courier New', monospace;
+      }
+
+      .project .cta .new {
+        color: #E69F00;
+        animation: blink 0.8s steps(1) infinite;
+      }
+
+      .project .ticker {
+        margin-top: 1rem;
+        padding: 0.2rem 0;
+        overflow: hidden;
+        white-space: nowrap;
+        color: #F0E442;
+        background: #000;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+      }
+
+      .project .ticker span {
+        display: inline-block;
+        animation: scroll 12s linear infinite;
+      }
+
+      .project .holidays {
+        display: none;
+        margin-top: 0.75rem;
+        font-size: clamp(1.1rem, 3vw, 1.8rem);
+        font-weight: 900;
+        color: #fff;
+        -webkit-text-stroke: 1px #000;
+        paint-order: stroke fill;
+        text-shadow: 2px 2px 0 #000;
+      }
+
+      .project .holidays.on {
+        display: block;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .project, .project .title, .project .cta .new, .project .ticker span {
+          animation: none;
+        }
+      }
+
       /* ─────────────────────────────────────────
          Footer
          ───────────────────────────────────────── */
@@ -338,6 +466,21 @@
       </header>
 
       <main>
+      <a
+        class="project"
+        href="https://github.com/Zomzog/2026-iut-projet"
+        target="_blank"
+        rel="noopener"
+      >
+        <div class="construction"><span>🚧 ⚠ PROJET À RENDRE ⚠ 🚧</span></div>
+        <span class="title">✨ Le sujet du projet à rendre est ici ✨</span>
+        <span class="holidays" id="holidays">🎄 … et bonnes fêtes ! 🎅🎁</span>
+        <span class="cta"><span class="new">NEW!</span> 👉 github.com/Zomzog/2026-iut-projet 👈</span>
+        <div class="ticker">
+          <span>★ ☆ ★ N'oubliez pas de rendre votre projet ★ ☆ ★ Cliquez ici, c'est par là ★ ☆ ★ Best viewed in Netscape Navigator ★ ☆ ★</span>
+        </div>
+      </a>
+
         <div class="section-title">Cours</div>
 
         <article class="course">
@@ -415,5 +558,16 @@
         </a>
       </footer>
     </div>
+
+    <script>
+      // "Bonnes fêtes" : affiché du 1er décembre au 1er janvier inclus (heure locale du visiteur)
+      (function () {
+        var d = new Date();
+        var m = d.getMonth();
+        if (m === 11 || (m === 0 && d.getDate() < 2)) {
+          document.getElementById('holidays').classList.add('on');
+        }
+      })();
+    </script>
   </body>
 </html>
